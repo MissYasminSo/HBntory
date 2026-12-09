@@ -16,11 +16,15 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     deleted_at: Mapped[datetime] = mapped_column(nullable=True)
 
+    branch: Mapped['Branch'] = relationship(back_populates="users")
+
 class Branch(Base):
     __tablename__ = "branches"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
+
+    users: Mapped[list["User"]] = relationship(back_populates="branch")
 
 class Stock(Base):
     __tablename__ = "stocks"
