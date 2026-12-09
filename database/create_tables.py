@@ -2,8 +2,15 @@
 
 from sqlalchemy.orm import Session
 from database_engine import engine
-import models
 from sqlalchemy import insert, select
+import models
+
+# put search path to parent dir
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+
+from backoffice.security import get_hashed_password
 
 def init_db():
     # remove old tables
@@ -51,7 +58,7 @@ def create_mock_entries():
                 username=user["username"],
                 role=user["role"],
                 branch=branches[user["branch"]],
-                password=user["password"]
+                password=get_hashed_password(user["password"])
             )
             session.add(new_user)
 
