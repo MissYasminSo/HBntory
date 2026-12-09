@@ -11,7 +11,7 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     role: Mapped[str] = mapped_column(String(10), nullable=False, default="common")
-    banch_id:Mapped[int] = mapped_column(ForeignKey("branches.id"), nullable=False)
+    branch_id:Mapped[int] = mapped_column(ForeignKey("branches.id"), nullable=False)
     password: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     deleted_at: Mapped[datetime] = mapped_column(nullable=True)
@@ -25,9 +25,8 @@ class Branch(Base):
 class Stock(Base):
     __tablename__ = "stocks"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"), nullable=False)
-    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)
+    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"), primary_key=True, nullable=False)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), primary_key=True, nullable=False)
     quantity: Mapped[int] = mapped_column(nullable=False)
     last_updated: Mapped[datetime] = mapped_column(server_default=func.now())
 
