@@ -1,6 +1,6 @@
 from datetime import datetime
 from sqlalchemy import String, Text, ForeignKey, func
-from sqlalchemy.orm import Mapped, mapped_column, relationship, DeclarativeBase
+from sqlalchemy.orm import Mapped, mapped_column, relationship, DeclarativeBase, validates, object_session
 
 class Base(DeclarativeBase):
     pass
@@ -37,6 +37,32 @@ class Stock(Base):
 
     branch: Mapped['Branch'] = relationship(back_populates="stocks")
     products: Mapped[list["Product"]] = relationship(back_populates="stocks")
+
+    @validates("quantity")
+    def validate_stock_quantity(self, key, stock_quantity):
+        if not isinstance(stock_quantity, int):
+            raise ValueError("Stock quantity must be an integer")
+        if stock_quantity < 0:
+            raise ValueError("Stock cannot be less than 0")
+        return stock_quantity
+
+    @validates("branch_id")
+    def validate_branch_id(self, key, branch_id):
+        session = object_session(self)
+        if session is not None:
+            branch = session.get(Branch, branch_id)
+            if branch is None:
+                raise ValueError("Branch does not exist")
+        return branch_id
+
+    @validates("product_id")
+    def validate_product_id(self, key, product_id):
+        session = object_session(self)
+        if session is not None:
+            product = session.get(Product, product_id)
+            if product is None:
+                raise ValueError("Product does not exist")
+        return product_id
 
 class Product(Base):
     __tablename__ = "products"
