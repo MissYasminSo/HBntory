@@ -1,5 +1,7 @@
-dotenv==0.9.9
-psycopg==3.3.9
+fastmcp==4.2.7
+fastmcp-slim==4.2.7
+protobuf==7.37.0
 python-dotenv==1.2.4
+requests==2.34.2
 SQLAlchemy==2.1.10
-typing_extensions==4.16.0
+pwdlib[argon2]==0.4.2
