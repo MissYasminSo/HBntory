@@ -24,10 +24,14 @@ def add_default_entries():
 
 def create_mock_entries():
     branch_locations = ["Admin", "Springvale", "Sydenham", "Bundoora", "Keilor Plains", "Yarraville"]
-    users = [
-            {"username": "Dzirare","role": "Admin", "branch": "Admin", "password": "psswrd"},
-            {"username": "Zdownie","role": "Common","branch": "Bundoora","password": "PassWord"},
-            {"username":"YasminSo","role": "Common","branch": "Sydenham","password": "password"}]
+    users = [{"username":"Dzirare", "role":"Admin", "branch":"Admin", "password":"psswrd"},
+            {"username":"Zdownie", "role":"Common", "branch":"Bundoora", "password":"PassWord"},
+            {"username":"YasminSo", "role":"Common", "branch":"Sydenham", "password":"password"}]
+    product_ids = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    stocks = [{"branch":"Sydenham", "product":1, "quantity":10},
+              {"branch":"Sydenham", "product":0, "quantity":20},
+              {"branch":"Keilor Plains", "product":6, "quantity":60},
+              {"branch":"Yarraville", "product":6, "quantity":30}]
 
     with Session(engine) as session:
         # load exsisting branches from db into a dict
@@ -50,6 +54,22 @@ def create_mock_entries():
                 password=user["password"]
             )
             session.add(new_user)
+
+        # add product_ids
+        for product_id in product_ids:
+            new_product_id = models.Product(
+                id=product_id
+            )
+            session.add(new_product_id)
+
+        # add stocks
+        for stock in stocks:
+            new_stock = models.Stock(
+                branch=branches[stock["branch"]],
+                product_id=stock["product"],
+                quantity=stock["quantity"]
+            )
+            session.add(new_stock)
 
         session.commit()
         print("Mock Entries created!")
