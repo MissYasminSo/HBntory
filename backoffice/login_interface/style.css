@@ -1,0 +1,73 @@
+:root {
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    height: 200vh;
+    background-color: lightcyan;
+}
+
+#login-section {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 300px;
+    max-width: 800px;
+    width: 50vh;
+    height: 50vh;
+    min-height: 300px;
+    max-height: 800px;
+    text-align: center;
+    border: 1px solid black;
+    border-radius: 50%;
+    background-color: lightskyblue;
+    box-shadow: 2px 2px 5px grey;
+}
+
+h1 {
+    padding-top: 40px;
+}
+
+#login-form {
+    display: block;
+    height: 50%;
+}
+
+label {
+    display: block;
+    margin-bottom: 1rem;
+}
+
+label input {
+    margin-top: 0.5rem;
+    height: 1.75rem;
+    width: 80%;
+    background-color: rgb(246, 253, 253);
+    border: 1px solid black;
+    border-radius: 5px;
+}
+
+span {
+    display: block;
+    margin: 0;
+}
+
+#submit-button {
+    font-size: 1.2rem;
+    appearance: none;
+    width: 40%;
+    height: 20%;
+    margin-top: 1rem;
+    background-color: orange;
+    border: none;
+    border-radius: 5px;
+}
+
+#submit-button:hover {
+    background-color: orangered;
+}
+
+#submit-button:active {
+    background-color: rgb(191, 51, 0);
+}
