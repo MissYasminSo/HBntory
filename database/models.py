@@ -25,6 +25,7 @@ class Branch(Base):
     name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
 
     users: Mapped[list["User"]] = relationship(back_populates="branch")
+    stocks: Mapped[list["Stock"]] = relationship(back_populates="branch")
 
 class Stock(Base):
     __tablename__ = "stocks"
@@ -34,7 +35,12 @@ class Stock(Base):
     quantity: Mapped[int] = mapped_column(nullable=False)
     last_updated: Mapped[datetime] = mapped_column(server_default=func.now())
 
+    branch: Mapped['Branch'] = relationship(back_populates="stocks")
+    products: Mapped[list["Product"]] = relationship(back_populates="stocks")
+
 class Product(Base):
     __tablename__ = "products"
 
     id: Mapped[int] = mapped_column(primary_key=True, nullable=False, autoincrement=False)
+
+    stocks: Mapped[list["Stock"]] = relationship(back_populates="products")
