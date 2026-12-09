@@ -1,3 +1,4 @@
+#!/bin/python3
 from google.adk.agents import LlmAgent
 from google.adk.models.lite_llm import LiteLlm
 from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
@@ -13,7 +14,8 @@ root_agent = LlmAgent(
 
                 -NEVER answer without full conifdence
                 -NEVER guess or make assumptions
-                -ALWAYS refer to the API and products for information relating to them""", 
+                -ALWAYS refer to the API and products for information relating to them
+                -Use the provided tools, dont find other to gather the information""",
     tools=[
         McpToolset(
             connection_params=StreamableHTTPConnectionParams(
