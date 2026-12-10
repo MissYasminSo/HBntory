@@ -15,6 +15,7 @@ class User(Base):
     password: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     deleted_at: Mapped[datetime] = mapped_column(nullable=True)
+    last_updated: Mapped[datetime] = mapped_column(server_default=func.now())
 
     branch: Mapped['Branch'] = relationship(back_populates="users")
 
@@ -33,6 +34,7 @@ class Stock(Base):
     branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"), primary_key=True, nullable=False)
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), primary_key=True, nullable=False)
     quantity: Mapped[int] = mapped_column(nullable=False)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     last_updated: Mapped[datetime] = mapped_column(server_default=func.now())
 
     branch: Mapped['Branch'] = relationship(back_populates="stocks")

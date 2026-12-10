@@ -27,7 +27,7 @@ def add_default_entries():
         session.commit()
 
         new_user = models.User(
-            username="Dzirare",
+            username="admin",
             role="admin",
             branch=admin_branch,
             password=get_hashed_password("verysecrurepassword???")
@@ -40,7 +40,7 @@ def create_mock_entries():
     branch_locations = ["admin", "springvale", "sydenham", "bundoora", "keilor plains", "yarraville"]
     users = [{"username":"Dzirare", "role":"admin", "branch":"admin", "password":"psswrd"},
             {"username":"Zdownie", "role":"common", "branch":"bundoora", "password":"PassWord"},
-            {"username":"YasminSo", "role":"common", "branch":"sydenham", "password":"password"}]
+            {"username":"MissYasminSo", "role":"common", "branch":"sydenham", "password":"password"}]
     product_ids = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     stocks = [{"branch":"sydenham", "product":1, "quantity":10},
               {"branch":"sydenham", "product":0, "quantity":20},
