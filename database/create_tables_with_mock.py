@@ -38,7 +38,7 @@ def add_default_entries():
 
 def create_mock_entries():
     branch_locations = ["admin", "springvale", "sydenham", "bundoora", "keilor plains", "yarraville"]
-    users = [{"username":"Dzirare", "role":"admin", "branch":"admin", "password":"psswrd"},
+    users = [
             {"username":"Zdownie", "role":"common", "branch":"bundoora", "password":"PassWord"},
             {"username":"YasminSo", "role":"common", "branch":"sydenham", "password":"password"}]
     product_ids = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
