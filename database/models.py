@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import String, Text, ForeignKey, func
+from sqlalchemy import String, Text, ForeignKey, func, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship, DeclarativeBase, validates, object_session
 
 class Base(DeclarativeBase):
@@ -40,8 +40,14 @@ class Branch(Base):
 class Stock(Base):
     __tablename__ = "stocks"
 
-    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"), primary_key=True, nullable=False)
-    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), primary_key=True, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("branch_id", "product_id"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"), nullable=False)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)
     quantity: Mapped[int] = mapped_column(nullable=False)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     last_updated: Mapped[datetime] = mapped_column(server_default=func.now())

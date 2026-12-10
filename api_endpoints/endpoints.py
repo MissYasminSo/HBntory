@@ -53,6 +53,7 @@ class UserCreate(BaseModel):
     branch_id: int
     role_id: int = 2
 
+
 @app.post("/user")
 async def create_user(user: UserCreate):
     with Session(engine) as session:
@@ -89,11 +90,13 @@ async def create_user(user: UserCreate):
             "branch_name": branch.name,
         }
 
+
 class UserUpdate(BaseModel):
     username: str | None = None
     role_id: int | None = None
     branch_id: int | None = None
     password: str | None = None
+
 
 @app.put("/user/{user_id}")
 def update_user(user_id: int, user_info: UserUpdate):
@@ -139,6 +142,7 @@ def update_user(user_id: int, user_info: UserUpdate):
             "branch_id": user.branch_id,
         }
 
+
 @app.delete("/user/{user_id}")
 def delete_user(user_id: int):
     with Session(engine) as session:
@@ -158,24 +162,62 @@ def delete_user(user_id: int):
 @app.get("/branches")
 async def get_all_branches():
     with Session(engine) as session:
-        query=select(
-            models.Branch.id,
-            models.Branch.name,
-            )
+        query=select(models.Branch)
         branches = session.execute(query).mappings().all()
     if not branches:
         raise HTTPException(status_code=404, detail="No branches found")
     return branches
 
 
+@app.get("/branch/{user_id}")
+async def get_single_branch(branch_id: int):
+    with Session(engine) as session:
+        query=select(models.Branch).where(models.Branch.id==branch_id)
+        branch = session.execute(query).mappings().all()
+
+    if not branch:
+        raise HTTPException(status_code=404, detail="Branch not found")
+    return branch
+
+
 @app.get("/roles")
 async def get_all_roles():
     with Session(engine) as session:
-        query=select(
-            models.Role.id,
-            models.Role.name,
-            )
+        query=select(models.Role)
         roles = session.execute(query).mappings().all()
     if not roles:
         raise HTTPException(status_code=404, detail="No roles found")
     return roles
+
+
+@app.get("/role/{role_id}")
+async def get_single_role(role_id: int):
+    with Session(engine) as session:
+        query=select(models.Role).where(models.Role.id==role_id)
+        role = session.execute(query).mappings().all()
+
+    if not role:
+        raise HTTPException(status_code=404, detail="Role not found")
+    return role
+
+
+@app.get("/stocks")
+async def get_all_stocks():
+    with Session(engine) as session:
+        query=select(models.Stock)
+        branches = session.execute(query).mappings().all()
+    if not branches:
+        raise HTTPException(status_code=404, detail="No branches found")
+    return branches
+
+
+@app.get("/stock/{stock_id}")
+async def get_single_stock(stock_id: int):
+    with Session(engine) as session:
+        query=select(models.Stock).where(models.Stock.id==stock_id)
+        stock = session.execute(query).mappings().all()
+
+    if not stock:
+        raise HTTPException(status_code=404, detail="Stock not found")
+    return stock
+
