@@ -24,11 +24,15 @@ def add_default_entries():
     with Session(engine) as session:
         admin_branch = models.Branch(name="admin")
         session.add(admin_branch)
+        admin_role = models.Role(name="admin")
+        session.add(admin_role)
+        common_role = models.Role(name="common")
+        session.add(common_role)
         session.commit()
 
         new_user = models.User(
             username="admin",
-            role="admin",
+            role_id=1,
             branch=admin_branch,
             password=get_hashed_password("verysecrurepassword???")
         )
@@ -38,9 +42,9 @@ def add_default_entries():
 
 def create_mock_entries():
     branch_locations = ["admin", "springvale", "sydenham", "bundoora", "keilor plains", "yarraville"]
-    users = [{"username":"Dzirare", "role":"admin", "branch":"admin", "password":"psswrd"},
-            {"username":"Zdownie", "role":"common", "branch":"bundoora", "password":"PassWord"},
-            {"username":"MissYasminSo", "role":"common", "branch":"sydenham", "password":"password"}]
+    users = [{"username":"Dzirare", "role_id":1, "branch":"admin", "password":"psswrd"},
+            {"username":"Zdownie", "role_id":2, "branch":"bundoora", "password":"PassWord"},
+            {"username":"MissYasminSo", "role_id":2, "branch":"sydenham", "password":"password"}]
     product_ids = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     stocks = [{"branch":"sydenham", "product":1, "quantity":10},
               {"branch":"sydenham", "product":0, "quantity":20},
@@ -63,7 +67,7 @@ def create_mock_entries():
         for user in users:
             new_user = models.User(
                 username=user["username"],
-                role=user["role"],
+                role_id=user["role_id"],
                 branch=branches[user["branch"]],
                 password=get_hashed_password(user["password"])
             )

@@ -10,7 +10,7 @@ class User(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
-    role: Mapped[str] = mapped_column(String(10), nullable=False, default="common")
+    role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False, default=2)
     branch_id:Mapped[int] = mapped_column(ForeignKey("branches.id"), nullable=False)
     password: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
@@ -18,6 +18,15 @@ class User(Base):
     last_updated: Mapped[datetime] = mapped_column(server_default=func.now())
 
     branch: Mapped['Branch'] = relationship(back_populates="users")
+    role: Mapped['Role'] = relationship(back_populates="users")
+
+class Role(Base):
+    __tablename__ = "roles"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
+
+    users: Mapped[list["User"]] = relationship(back_populates="role")
 
 class Branch(Base):
     __tablename__ = "branches"
