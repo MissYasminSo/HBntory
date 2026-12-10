@@ -51,11 +51,10 @@ h1 {
 label {
     display: block;
     margin-bottom: 1rem;
+    align-items: center;
 }
 
 label input {
-    align-items: center;
-    justify-self: center;
     margin-top: 0.5rem;
     height: 1.75rem;
     width: 80%;
@@ -89,6 +88,9 @@ span {
 #submit-button:hover {
     background-color: orangered;
     cursor: pointer;
+    width: 42%;
+    max-height: 3rem;
+    height: 2.75rem;
 }
 
 #submit-button:active {
