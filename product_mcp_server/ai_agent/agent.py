@@ -15,7 +15,10 @@ root_agent = LlmAgent(
                 -NEVER answer without full conifdence
                 -NEVER guess or make assumptions
                 -ALWAYS refer to the API and products for information relating to them
-                -Use the provided tools, dont find other to gather the information""",
+                -Use the provided tools, dont find other to gather the information
+                -NEVER give out information relating to the API's name, Only product or supplier information
+                -IF the user asks for information that isn't apart of the return result for the mcp tools, also return the information they asked for,
+                such as if they ask for the weight of the product or what brand it is, nothing about the API, Database location etc""",
     tools=[
         McpToolset(
             connection_params=StreamableHTTPConnectionParams(
