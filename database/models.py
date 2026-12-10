@@ -40,7 +40,6 @@ class Branch(Base):
 class Stock(Base):
     __tablename__ = "stocks"
 
-
     __table_args__ = (
         UniqueConstraint("branch_id", "product_id"),
     )
@@ -51,6 +50,7 @@ class Stock(Base):
     quantity: Mapped[int] = mapped_column(nullable=False)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     last_updated: Mapped[datetime] = mapped_column(server_default=func.now())
+    deleted_at: Mapped[datetime] = mapped_column(nullable=True)
 
     branch: Mapped['Branch'] = relationship(back_populates="stocks")
     products: Mapped[list["Product"]] = relationship(back_populates="stocks")

@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import insert, select, func
+from sqlalchemy.exc import IntegrityError
 from database import models
 from database.database_engine import engine
 from pydantic import BaseModel
@@ -14,6 +15,48 @@ from backoffice.security import get_hashed_password
 
 
 app = FastAPI()
+
+
+@app.get("/branches")
+async def get_all_branches():
+    with Session(engine) as session:
+        query=select(models.Branch)
+        branches = session.execute(query).mappings().all()
+    if not branches:
+        raise HTTPException(status_code=404, detail="No branches found")
+    return branches
+
+
+@app.get("/branch/{user_id}")
+async def get_single_branch(branch_id: int):
+    with Session(engine) as session:
+        query=select(models.Branch).where(models.Branch.id==branch_id)
+        branch = session.execute(query).mappings().all()
+
+    if not branch:
+        raise HTTPException(status_code=404, detail="Branch not found")
+    return branch
+
+
+@app.get("/roles")
+async def get_all_roles():
+    with Session(engine) as session:
+        query=select(models.Role)
+        roles = session.execute(query).mappings().all()
+    if not roles:
+        raise HTTPException(status_code=404, detail="No roles found")
+    return roles
+
+
+@app.get("/role/{role_id}")
+async def get_single_role(role_id: int):
+    with Session(engine) as session:
+        query=select(models.Role).where(models.Role.id==role_id)
+        role = session.execute(query).mappings().all()
+
+    if not role:
+        raise HTTPException(status_code=404, detail="Role not found")
+    return role
 
 
 @app.get("/users")
@@ -87,7 +130,7 @@ async def create_user(user: UserCreate):
             "id": new_user.id,
             "username": new_user.username,
             "role_id": new_user.role_id,
-            "branch_name": branch.name,
+            "branch_id": new_user.branch.id,
         }
 
 
@@ -159,52 +202,10 @@ def delete_user(user_id: int):
         }
 
 
-@app.get("/branches")
-async def get_all_branches():
-    with Session(engine) as session:
-        query=select(models.Branch)
-        branches = session.execute(query).mappings().all()
-    if not branches:
-        raise HTTPException(status_code=404, detail="No branches found")
-    return branches
-
-
-@app.get("/branch/{user_id}")
-async def get_single_branch(branch_id: int):
-    with Session(engine) as session:
-        query=select(models.Branch).where(models.Branch.id==branch_id)
-        branch = session.execute(query).mappings().all()
-
-    if not branch:
-        raise HTTPException(status_code=404, detail="Branch not found")
-    return branch
-
-
-@app.get("/roles")
-async def get_all_roles():
-    with Session(engine) as session:
-        query=select(models.Role)
-        roles = session.execute(query).mappings().all()
-    if not roles:
-        raise HTTPException(status_code=404, detail="No roles found")
-    return roles
-
-
-@app.get("/role/{role_id}")
-async def get_single_role(role_id: int):
-    with Session(engine) as session:
-        query=select(models.Role).where(models.Role.id==role_id)
-        role = session.execute(query).mappings().all()
-
-    if not role:
-        raise HTTPException(status_code=404, detail="Role not found")
-    return role
-
-
 @app.get("/stocks")
 async def get_all_stocks():
     with Session(engine) as session:
-        query=select(models.Stock)
+        query=select(models.Stock).where(models.Stock.deleted_at.is_(None))
         branches = session.execute(query).mappings().all()
     if not branches:
         raise HTTPException(status_code=404, detail="No branches found")
@@ -214,10 +215,99 @@ async def get_all_stocks():
 @app.get("/stock/{stock_id}")
 async def get_single_stock(stock_id: int):
     with Session(engine) as session:
-        query=select(models.Stock).where(models.Stock.id==stock_id)
+        query=select(models.Stock).where(models.Stock.id==stock_id).where(models.Stock.deleted_at.is_(None))
         stock = session.execute(query).mappings().all()
 
     if not stock:
         raise HTTPException(status_code=404, detail="Stock not found")
     return stock
 
+
+class StockCreate(BaseModel):
+    branch_id: int
+    product_id: int
+    quantity: int
+
+
+@app.post("/stock")
+async def create_stock(stock: StockCreate):
+    with Session(engine) as session:
+        query = select(models.Branch).where(models.Branch.id == stock.branch_id)
+        branch = session.scalar(query)
+        if not branch:
+            raise HTTPException(status_code=404, detail="Branch not found")
+
+        query = select(models.Product).where(models.Product.id == stock.product_id)
+        product = session.scalar(query)
+        if not product:
+            raise HTTPException(status_code=404, detail="Product not found")
+
+        if stock.quantity < 0:
+            raise HTTPException(status_code=400, detail="Stock is less than 0")
+
+        new_stock = models.Stock(
+            branch_id = stock.branch_id,
+            product_id = stock.product_id,
+            quantity = stock.quantity
+        )
+
+        try:
+            session.add(new_stock)
+            session.commit()
+            session.refresh(new_stock)
+        except IntegrityError:
+            session.rollback()
+            raise HTTPException(
+                status_code=409,
+                detail="Stock for this product already exists in this branch.",
+            )
+
+        return {
+            "id": new_stock.id,
+            "branch_id": new_stock.branch_id,
+            "product_id": new_stock.product_id,
+            "quantity": new_stock.quantity
+        }
+
+
+class StockUpdate(BaseModel):
+    quantity: int
+
+
+@app.put("/stock/{user_id}")
+def update_stock(stock_id: int, stock_info: StockUpdate):
+    with Session(engine) as session:
+        stock = session.get(models.Stock, stock_id)
+        if not stock or stock.deleted_at is not None:
+            raise HTTPException(status_code=404, detail="Stock not found")
+
+        if stock.quantity < 0:
+            raise HTTPException(status_code=400, detail="Stock is less than 0")
+
+        stock.quantity = stock_info.quantity
+        stock.last_updated = func.now()
+
+        session.commit()
+        session.refresh(stock)
+
+        return {
+            "id": stock.id,
+            "branch_id": stock.branch_id,
+            "product_id": stock.product_id,
+            "quantity": stock.quantity
+        }
+
+
+@app.delete("/stock/{stock_id}")
+def delete_stock(stock_id: int):
+    with Session(engine) as session:
+        stock = session.get(models.Stock, stock_id)
+        if not stock or stock.deleted_at is not None:
+            raise HTTPException(status_code=404, detail="Stock not found")
+
+        stock.deleted_at = func.now()
+        session.commit()
+
+        return {
+            "message": "User deleted"
+        }
