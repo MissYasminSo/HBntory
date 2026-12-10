@@ -153,3 +153,29 @@ def delete_user(user_id: int):
         return {
             "message": "User deleted"
         }
+
+
+@app.get("/branches")
+async def get_all_branches():
+    with Session(engine) as session:
+        query=select(
+            models.Branch.id,
+            models.Branch.name,
+            )
+        branches = session.execute(query).mappings().all()
+    if not branches:
+        raise HTTPException(status_code=404, detail="No branches found")
+    return branches
+
+
+@app.get("/roles")
+async def get_all_roles():
+    with Session(engine) as session:
+        query=select(
+            models.Role.id,
+            models.Role.name,
+            )
+        roles = session.execute(query).mappings().all()
+    if not roles:
+        raise HTTPException(status_code=404, detail="No roles found")
+    return roles
