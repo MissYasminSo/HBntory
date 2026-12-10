@@ -3,6 +3,7 @@
 from sqlalchemy.orm import Session
 from database_engine import engine
 from sqlalchemy import insert, select
+import requests
 import models
 
 # put search path to parent dir
@@ -12,6 +13,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from backoffice.security import get_hashed_password
 
+
 def init_db():
     # remove old tables
     models.Base.metadata.drop_all(bind=engine)
@@ -19,7 +21,17 @@ def init_db():
     models.Base.metadata.create_all(bind=engine)
     print("Tables verified/created!")
 
+
 def add_default_entries():
+    product_count_query_url = "http://localhost:5001/api/v1/products"
+    product_count_query_response = requests.get(product_count_query_url)
+    product_count = product_count_query_response.json()["count"]
+
+    product_id_query_url = f"http://localhost:5001/api/v1/products?limit={product_count}"
+    product_id_query_responde = requests.get(product_id_query_url)
+    products = product_id_query_responde.json()["results"]
+    product_ids = [int(product["id"]) for product in products]
+
     # add essential entries
     with Session(engine) as session:
         admin_branch = models.Branch(name="admin")
@@ -37,17 +49,24 @@ def add_default_entries():
             password=get_hashed_password("verysecrurepassword???")
         )
         session.add(new_user)
+
+        for product_id in product_ids:
+            new_product = models.Product(
+                id=int(product_id)
+                )
+            session.add(new_product)
+
         session.commit()
         print("Default Entries created!")
+
 
 def create_mock_entries():
     branch_locations = ["admin", "springvale", "sydenham", "bundoora", "keilor plains", "yarraville"]
     users = [{"username":"Dzirare", "role_id":1, "branch_id":1, "password":"psswrd"},
             {"username":"Zdownie", "role_id":2, "branch_id":2, "password":"PassWord"},
             {"username":"MissYasminSo", "role_id":2, "branch_id":3, "password":"password"}]
-    product_ids = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     stocks = [{"branch_id":3, "product":1, "quantity":10},
-              {"branch_id":3, "product":0, "quantity":20},
+              {"branch_id":3, "product":3, "quantity":20},
               {"branch_id":4, "product":6, "quantity":60},
               {"branch_id":5, "product":6, "quantity":30}]
 
@@ -70,13 +89,6 @@ def create_mock_entries():
                 password=get_hashed_password(user["password"])
             )
             session.add(new_user)
-
-        # add product_ids
-        for product_id in product_ids:
-            new_product_id = models.Product(
-                id=product_id
-            )
-            session.add(new_product_id)
 
         # add stocks
         for stock in stocks:

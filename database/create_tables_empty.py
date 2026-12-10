@@ -3,6 +3,7 @@
 from sqlalchemy.orm import Session
 from database_engine import engine
 from sqlalchemy import insert, select
+import requests
 import models
 
 # put search path to parent dir
@@ -21,6 +22,15 @@ def init_db():
 
 
 def add_default_entries():
+    product_count_query_url = "http://localhost:5001/api/v1/products"
+    product_count_query_response = requests.get(product_count_query_url)
+    product_count = product_count_query_response.json()["count"]
+
+    product_id_query_url = f"http://localhost:5001/api/v1/products?limit={product_count}"
+    product_id_query_responde = requests.get(product_id_query_url)
+    products = product_id_query_responde.json()["results"]
+    product_ids = [int(product["id"]) for product in products]
+
     # add essential entries
     with Session(engine) as session:
         admin_branch = models.Branch(name="admin")
@@ -38,6 +48,13 @@ def add_default_entries():
             password=get_hashed_password("verysecrurepassword???")
         )
         session.add(new_user)
+
+        for product_id in product_ids:
+            new_product = models.Product(
+                id=int(product_id)
+                )
+            session.add(new_product)
+
         session.commit()
         print("Default Entries created!")
 
