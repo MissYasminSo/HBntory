@@ -3,8 +3,25 @@
 }
 
 body {
-    height: 200vh;
-    background-color: lightcyan;
+    background-color: black;
+    padding: 0;
+    margin: 0;
+}
+
+#background {
+    display: grid;
+    position: absolute;
+    height: 100vh;
+    width: 100vw;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    padding: 0;
+    column-gap: 1rem;
+}
+
+.background-image {
+    height: 100vh;
+    width: 100%;
 }
 
 #login-section {
@@ -12,17 +29,17 @@ body {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    min-width: 300px;
+    min-width: 350px;
     max-width: 800px;
     width: 50vh;
     height: 50vh;
-    min-height: 300px;
+    min-height: 350px;
     max-height: 800px;
     text-align: center;
-    border: 1px solid black;
+    border: 5px solid white;
     border-radius: 50%;
     background-color: lightskyblue;
-    box-shadow: 2px 2px 5px grey;
+    box-shadow: 0px 0px 10px black;
 }
 
 h1 {
@@ -30,8 +47,9 @@ h1 {
 }
 
 #login-form {
-    display: block;
-    height: 50%;
+    display: grid;
+    grid-template-rows: 1fr 1fr 1fr;
+    height: 70%;
 }
 
 label {
@@ -40,6 +58,8 @@ label {
 }
 
 label input {
+    align-items: center;
+    justify-self: center;
     margin-top: 0.5rem;
     height: 1.75rem;
     width: 80%;
@@ -48,24 +68,32 @@ label input {
     border-radius: 5px;
 }
 
+label input:hover {
+    box-shadow: 0 0 10px black;
+}
+
 span {
     display: block;
     margin: 0;
 }
 
 #submit-button {
+    align-items: center;
+    justify-self: center;
     font-size: 1.2rem;
     appearance: none;
     width: 40%;
-    height: 20%;
-    margin-top: 1rem;
+    max-height: 2.5rem;
+    /* margin-top: 1rem; */
     background-color: orange;
     border: none;
     border-radius: 5px;
+    box-shadow: 0px 0px 5px black;
 }
 
 #submit-button:hover {
     background-color: orangered;
+    cursor: pointer;
 }
 
 #submit-button:active {
