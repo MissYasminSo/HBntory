@@ -33,7 +33,7 @@ def add_default_entries():
         new_user = models.User(
             username="admin",
             role_id=1,
-            branch=admin_branch,
+            branch_id=admin_branch.id,
             password=get_hashed_password("verysecrurepassword???")
         )
         session.add(new_user)
@@ -42,33 +42,31 @@ def add_default_entries():
 
 def create_mock_entries():
     branch_locations = ["admin", "springvale", "sydenham", "bundoora", "keilor plains", "yarraville"]
-    users = [{"username":"Dzirare", "role_id":1, "branch":"admin", "password":"psswrd"},
-            {"username":"Zdownie", "role_id":2, "branch":"bundoora", "password":"PassWord"},
-            {"username":"MissYasminSo", "role_id":2, "branch":"sydenham", "password":"password"}]
+    users = [{"username":"Dzirare", "role_id":1, "branch_id":1, "password":"psswrd"},
+            {"username":"Zdownie", "role_id":2, "branch_id":2, "password":"PassWord"},
+            {"username":"MissYasminSo", "role_id":2, "branch_id":3, "password":"password"}]
     product_ids = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-    stocks = [{"branch":"sydenham", "product":1, "quantity":10},
-              {"branch":"sydenham", "product":0, "quantity":20},
-              {"branch":"keilor plains", "product":6, "quantity":60},
-              {"branch":"yarraville", "product":6, "quantity":30}]
+    stocks = [{"branch_id":3, "product":1, "quantity":10},
+              {"branch_id":3, "product":0, "quantity":20},
+              {"branch_id":4, "product":6, "quantity":60},
+              {"branch_id":5, "product":6, "quantity":30}]
 
     with Session(engine) as session:
         # load exsisting branches from db into a dict
         branches = {b.name: b for b in session.scalars(select(models.Branch)).all()}
-        # add non exsistant branches
         for branch_name in branch_locations:
             if branch_name not in branches:
                 new_branch = models.Branch(
                     name=branch_name,
                 )
                 session.add(new_branch)
-                branches[branch_name]=new_branch
 
         # add users
         for user in users:
             new_user = models.User(
                 username=user["username"],
                 role_id=user["role_id"],
-                branch=branches[user["branch"]],
+                branch_id=user["branch_id"],
                 password=get_hashed_password(user["password"])
             )
             session.add(new_user)
@@ -83,7 +81,7 @@ def create_mock_entries():
         # add stocks
         for stock in stocks:
             new_stock = models.Stock(
-                branch=branches[stock["branch"]],
+                branch_id=stock["branch_id"],
                 product_id=stock["product"],
                 quantity=stock["quantity"]
             )

@@ -34,7 +34,7 @@ def add_default_entries():
         new_user = models.User(
             username="admin",
             role_id=1,
-            branch=admin_branch,
+            branch_id=admin_branch.id,
             password=get_hashed_password("verysecrurepassword???")
         )
         session.add(new_user)

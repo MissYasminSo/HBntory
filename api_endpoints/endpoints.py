@@ -22,9 +22,9 @@ async def get_all_users():
         query=select(
             models.User.id,
             models.User.username,
-            models.User.role,
-            models.Branch.name.label("branch_name"),
-            ).join(models.User.branch).where(models.User.deleted_at.is_(None))
+            models.User.role_id,
+            models.User.branch_id,
+            ).where(models.User.deleted_at.is_(None))
         users = session.execute(query).mappings().all()
     if not users:
         raise HTTPException(status_code=404, detail="No users found")
@@ -37,9 +37,9 @@ async def get_single_user(user_id: int):
         query=select(
             models.User.id,
             models.User.username,
-            models.User.role,
-            models.Branch.name.label("branch_name"),
-            ).join(models.User.branch).where(models.User.id==user_id).where(models.User.deleted_at.is_(None))
+            models.User.role_id,
+            models.User.branch_id,
+            ).where(models.User.id==user_id).where(models.User.deleted_at.is_(None))
         user = session.execute(query).mappings().all()
 
     if not user:
@@ -50,16 +50,21 @@ async def get_single_user(user_id: int):
 class UserCreate(BaseModel):
     username: str
     password: str
-    branch_name: str
-    role: str = "common"
+    branch_id: int
+    role_id: int = 2
 
 @app.post("/user")
 async def create_user(user: UserCreate):
     with Session(engine) as session:
-        query = select(models.Branch).where(models.Branch.name == user.branch_name)
+        query = select(models.Branch).where(models.Branch.id == user.branch_id)
         branch = session.scalar(query)
         if not branch:
             raise HTTPException(status_code=404, detail="Branch not found")
+
+        query = select(models.Role).where(models.Role.id == user.role_id)
+        role = session.scalar(query)
+        if not role:
+            raise HTTPException(status_code=404, detail="Role not found")
 
         query = select(models.User).where(models.User.username == user.username)
         exsisting_user = session.scalar(query)
@@ -69,7 +74,7 @@ async def create_user(user: UserCreate):
         new_user = models.User(
             username = user.username,
             password = get_hashed_password(user.password),
-            role = user.role,
+            role_id = user.role_id,
             branch_id = branch.id
         )
 
@@ -80,14 +85,14 @@ async def create_user(user: UserCreate):
         return {
             "id": new_user.id,
             "username": new_user.username,
-            "role": new_user.role,
+            "role_id": new_user.role_id,
             "branch_name": branch.name,
         }
 
 class UserUpdate(BaseModel):
     username: str | None = None
-    role: str | None = None
-    branch_name: str | None = None
+    role_id: int | None = None
+    branch_id: int | None = None
     password: str | None = None
 
 @app.put("/user/{user_id}")
@@ -106,11 +111,15 @@ def update_user(user_id: int, user_info: UserUpdate):
                     raise HTTPException(status_code=409, detail="Username already taken")
             user.username = user_info.username
 
-        if user_info.role is not None:
-            user.role = user_info.role
+        if user_info.role_id is not None:
+            query = select(models.Role).where(models.Role.id == user_info.role_id)
+            role = session.scalar(query)
+            if not role:
+                raise HTTPException(status_code=404, detail="Role not found")
+            user.role_id = role.id
 
-        if user_info.branch_name is not None:
-            query = select(models.Branch).where(models.Branch.name == user_info.branch_name)
+        if user_info.branch_id is not None:
+            query = select(models.Branch).where(models.Branch.id == user_info.branch_id)
             branch = session.scalar(query)
             if not branch:
                 raise HTTPException(status_code=404, detail="Branch not found")
@@ -126,8 +135,8 @@ def update_user(user_id: int, user_info: UserUpdate):
         return {
             "id": user.id,
             "username": user.username,
-            "role": user.role,
-            "branch_name": user.branch.name,
+            "role_id": user.role_id,
+            "branch_id": user.branch_id,
         }
 
 @app.delete("/user/{user_id}")
