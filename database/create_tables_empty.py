@@ -33,21 +33,21 @@ def add_default_entries():
 
     # add essential entries
     with Session(engine) as session:
-        admin_branch = models.Branch(
+        admin_branch = models.branch(
             name="admin"
             )
         session.add(admin_branch)
-        admin_role = models.Role(
+        admin_role = models.role(
             name="admin"
             )
         session.add(admin_role)
-        common_role = models.Role(
+        common_role = models.role(
             name="common"
             )
         session.add(common_role)
         session.commit()
 
-        new_user = models.User(
+        new_user = models.user(
             username="admin",
             branch_id=admin_branch.id,
             role_id=admin_role.id,
@@ -56,7 +56,7 @@ def add_default_entries():
         session.add(new_user)
 
         for product_id in product_ids:
-            new_product = models.Product(
+            new_product = models.product(
                 id=int(product_id)
                 )
             session.add(new_product)

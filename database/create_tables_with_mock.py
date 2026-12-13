@@ -34,21 +34,21 @@ def add_default_entries():
 
     # add essential entries
     with Session(engine) as session:
-        admin_branch = models.Branch(
+        admin_branch = models.branch(
             name="admin"
             )
         session.add(admin_branch)
-        admin_role = models.Role(
+        admin_role = models.role(
             name="admin"
             )
         session.add(admin_role)
-        common_role = models.Role(
+        common_role = models.role(
             name="common"
             )
         session.add(common_role)
         session.commit()
 
-        new_user = models.User(
+        new_user = models.user(
             username="admin",
             branch_id=admin_branch.id,
             role_id=admin_role.id,
@@ -57,7 +57,7 @@ def add_default_entries():
         session.add(new_user)
 
         for product_id in product_ids:
-            new_product = models.Product(
+            new_product = models.product(
                 id=int(product_id)
                 )
             session.add(new_product)
@@ -78,17 +78,17 @@ def create_mock_entries():
 
     with Session(engine) as session:
         # load exsisting branches from db into a dict
-        branches = {b.name: b for b in session.scalars(select(models.Branch)).all()}
+        branches = {b.name: b for b in session.scalars(select(models.branch)).all()}
         for branch_name in branch_locations:
             if branch_name not in branches:
-                new_branch = models.Branch(
+                new_branch = models.branch(
                     name=branch_name,
                 )
                 session.add(new_branch)
 
         # add users
         for user in users:
-            new_user = models.User(
+            new_user = models.user(
                 username=user["username"],
                 branch_id=user["branch_id"],
                 password=get_hashed_password(user["password"])
@@ -97,7 +97,7 @@ def create_mock_entries():
 
         # add stocks
         for stock in stocks:
-            new_stock = models.Stock(
+            new_stock = models.stock(
                 branch_id=stock["branch_id"],
                 product_id=stock["product"],
                 quantity=stock["quantity"]
