@@ -33,18 +33,24 @@ def add_default_entries():
 
     # add essential entries
     with Session(engine) as session:
-        admin_branch = models.Branch(name="admin")
+        admin_branch = models.Branch(
+            name="admin"
+            )
         session.add(admin_branch)
-        admin_role = models.Role(name="admin")
+        admin_role = models.Role(
+            name="admin"
+            )
         session.add(admin_role)
-        common_role = models.Role(name="common")
+        common_role = models.Role(
+            name="common"
+            )
         session.add(common_role)
         session.commit()
 
         new_user = models.User(
             username="admin",
-            role_id=1,
             branch_id=admin_branch.id,
+            role_id=admin_role.id,
             password=get_hashed_password("verysecrurepassword???")
         )
         session.add(new_user)

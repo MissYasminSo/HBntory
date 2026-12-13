@@ -34,18 +34,24 @@ def add_default_entries():
 
     # add essential entries
     with Session(engine) as session:
-        admin_branch = models.Branch(name="admin")
+        admin_branch = models.Branch(
+            name="admin"
+            )
         session.add(admin_branch)
-        admin_role = models.Role(name="admin")
+        admin_role = models.Role(
+            name="admin"
+            )
         session.add(admin_role)
-        common_role = models.Role(name="common")
+        common_role = models.Role(
+            name="common"
+            )
         session.add(common_role)
         session.commit()
 
         new_user = models.User(
             username="admin",
-            role_id=1,
             branch_id=admin_branch.id,
+            role_id=admin_role.id,
             password=get_hashed_password("verysecrurepassword???")
         )
         session.add(new_user)
@@ -62,9 +68,9 @@ def add_default_entries():
 
 def create_mock_entries():
     branch_locations = ["admin", "springvale", "sydenham", "bundoora", "keilor plains", "yarraville"]
-    users = [{"username":"Dzirare", "role_id":1, "branch_id":1, "password":"psswrd"},
-            {"username":"Zdownie", "role_id":2, "branch_id":2, "password":"PassWord"},
-            {"username":"MissYasminSo", "role_id":2, "branch_id":3, "password":"password"}]
+    users = [{"username":"Dzirare", "branch_id":5, "password":"psswrd"},
+            {"username":"Zdownie", "branch_id":2, "password":"PassWord"},
+            {"username":"MissYasminSo", "branch_id":3, "password":"password"}]
     stocks = [{"branch_id":3, "product":1, "quantity":10},
               {"branch_id":3, "product":3, "quantity":20},
               {"branch_id":4, "product":6, "quantity":60},
@@ -84,7 +90,6 @@ def create_mock_entries():
         for user in users:
             new_user = models.User(
                 username=user["username"],
-                role_id=user["role_id"],
                 branch_id=user["branch_id"],
                 password=get_hashed_password(user["password"])
             )
