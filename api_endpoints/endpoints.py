@@ -22,7 +22,7 @@ async def get_all_branches():
     with Session(engine) as session:
         query=select(models.branch)
         branches = session.execute(query).mappings().all()
-    if branches is None:
+    if not branches:
         raise HTTPException(status_code=404, detail="No branches found")
     return branches
 
@@ -33,7 +33,7 @@ async def get_single_branch(branch_id: int):
         query=select(models.branch).where(models.branch.id==branch_id)
         branch = session.execute(query).mappings().all()
 
-    if branch is None:
+    if not branch:
         raise HTTPException(status_code=404, detail="branch not found")
     return branch
 
@@ -43,7 +43,7 @@ async def get_all_roles():
     with Session(engine) as session:
         query=select(models.role)
         roles = session.execute(query).mappings().all()
-    if roles is None:
+    if not roles:
         raise HTTPException(status_code=404, detail="No roles found")
     return roles
 
@@ -54,7 +54,7 @@ async def get_single_role(role_id: int):
         query=select(models.role).where(models.role.id==role_id)
         role = session.execute(query).mappings().all()
 
-    if role is None:
+    if not role:
         raise HTTPException(status_code=404, detail="role not found")
     return role
 
@@ -69,7 +69,7 @@ async def get_all_users():
             models.user.branch_id,
             ).where(models.user.deleted_at.is_(None))
         users = session.execute(query).mappings().all()
-    if users is None:
+    if not users:
         raise HTTPException(status_code=404, detail="No users found")
     return users
 
@@ -85,7 +85,7 @@ async def get_single_user(user_id: int):
             ).where(models.user.id==user_id).where(models.user.deleted_at.is_(None))
         user = session.execute(query).mappings().all()
 
-    if user is None:
+    if not user:
         raise HTTPException(status_code=404, detail="user not found")
     return user
 
@@ -104,8 +104,8 @@ async def create_user(user: userCreate):
         branch = session.scalar(query)
         admin_query = select(models.branch).where(models.branch.name == "admin")
         admin_branch = session.scalar(admin_query)
-        if branch is None or (
-            admin_branch is not None
+        if not branch or (
+            admin_branch
             and user.branch_id == admin_branch.id
         ):
             raise HTTPException(status_code=404, detail="branch not found")
@@ -114,8 +114,8 @@ async def create_user(user: userCreate):
         role = session.scalar(query)
         admin_query = select(models.role).where(models.role.name == "admin")
         admin_role = session.scalar(admin_query)
-        if role is None or (
-            admin_role is not None
+        if not role or (
+            admin_role
             and user.role_id == admin_role.id
         ):
             raise HTTPException(status_code=404, detail="role not found")
@@ -155,10 +155,10 @@ class userUpdate(BaseModel):
 def update_user(user_id: int, user_info: userUpdate):
     with Session(engine) as session:
         user = session.get(models.user, user_id)
-        if user is None or user.deleted_at is not None:
+        if not user or user.deleted_at:
             raise HTTPException(status_code=404, detail="user not found")
 
-        if user_info.username is not None:
+        if user_info.username:
             if user_info.username != user.username:
                 existing = session.scalar(
                     select(models.user).where(models.user.username == user_info.username)
@@ -167,31 +167,31 @@ def update_user(user_id: int, user_info: userUpdate):
                     raise HTTPException(status_code=409, detail="username already taken")
             user.username = user_info.username
 
-        if user_info.role_id is not None:
+        if user_info.role_id:
             query = select(models.role).where(models.role.id == user_info.role_id)
             role = session.scalar(query)
             admin_query = select(models.role).where(models.role.name == "admin")
             admin_role = session.scalar(admin_query)
-            if role is None or (
-                admin_role is not None
+            if not role or (
+                admin_role
                 and user_info.role_id == admin_role.id
             ):
                 raise HTTPException(status_code=404, detail="role not found")
             user.role_id = role.id
 
-        if user_info.branch_id is not None:
+        if user_info.branch_id:
             query = select(models.branch).where(models.branch.id == user_info.branch_id)
             branch = session.scalar(query)
             admin_query = select(models.branch).where(models.branch.name == "admin")
             admin_branch = session.scalar(admin_query)
-            if branch is None or (
-                admin_branch is not None
+            if not branch or (
+                admin_branch
                 and user_info.branch_id == admin_branch.id
             ):
                 raise HTTPException(status_code=404, detail="branch not found")
             user.branch_id = branch.id
 
-        if user_info.password is not None:
+        if user_info.password:
             user.password = get_hashed_password(user_info.password)
         user.last_updated = func.now()
 
@@ -212,13 +212,13 @@ def delete_user(user_id: int):
         user = session.get(models.user, user_id)
         admin_query = select(models.role).where(models.role.name == "admin")
         admin_role = session.scalar(admin_query)
-        if admin_role is not None:
+        if admin_role:
             admin_query = select(models.user).where(
                 models.user.role_id == admin_role.id
             )
         admin_user = session.scalar(admin_query)
-        if user is None or user.deleted_at is not None or (
-            admin_user is not None
+        if not user or user.deleted_at or (
+            admin_user
             and user.role_id == admin_user.id
         ):
             raise HTTPException(status_code=404, detail="user not found")
@@ -237,8 +237,18 @@ async def get_all_stocks():
     with Session(engine) as session:
         query=select(models.stock).where(models.stock.deleted_at.is_(None))
         branches = session.execute(query).mappings().all()
-    if branches is None:
-        raise HTTPException(status_code=404, detail="No branches found")
+    if not branches:
+        raise HTTPException(status_code=404, detail="No stock found")
+    return branches
+
+
+@app.get("/stocks/branch/{branch_id}")
+async def get_all_branch_stocks(branch_id: int):
+    with Session(engine) as session:
+        query=select(models.stock).where(models.stock.deleted_at.is_(None)).where(models.stock.branch_id == branch_id)
+        branches = session.execute(query).mappings().all()
+    if not branches:
+        raise HTTPException(status_code=404, detail="No stock found")
     return branches
 
 
@@ -248,7 +258,7 @@ async def get_single_stock(stock_id: int):
         query=select(models.stock).where(models.stock.id==stock_id).where(models.stock.deleted_at.is_(None))
         stock = session.execute(query).mappings().all()
 
-    if stock is None:
+    if not stock:
         raise HTTPException(status_code=404, detail="stock not found")
     return stock
 
@@ -266,15 +276,15 @@ async def create_stock(stock: stockCreate):
         branch = session.scalar(query)
         admin_query = select(models.branch).where(models.branch.name == "admin")
         admin_branch = session.scalar(admin_query)
-        if branch is None or (
-            admin_branch is not None
+        if not branch or (
+            admin_branch
             and stock.branch_id == admin_branch.id
         ):
             raise HTTPException(status_code=404, detail="branch not found")
 
         query = select(models.product).where(models.product.id == stock.product_id)
         product = session.scalar(query)
-        if product is None:
+        if not product:
             raise HTTPException(status_code=404, detail="product not found")
 
         if stock.quantity < 0:
@@ -309,11 +319,11 @@ class stockUpdate(BaseModel):
     quantity: int
 
 
-@app.put("/stock/{user_id}")
+@app.put("/stock/{stock_id}")
 def update_stock(stock_id: int, stock_info: stockUpdate):
     with Session(engine) as session:
         stock = session.get(models.stock, stock_id)
-        if stock is None or stock.deleted_at is not None:
+        if not stock or stock.deleted_at:
             raise HTTPException(status_code=404, detail="stock not found")
 
         if stock.quantity < 0:
@@ -337,7 +347,7 @@ def update_stock(stock_id: int, stock_info: stockUpdate):
 def delete_stock(stock_id: int):
     with Session(engine) as session:
         stock = session.get(models.stock, stock_id)
-        if stock is None or stock.deleted_at is not None:
+        if not stock or stock.deleted_at:
             raise HTTPException(status_code=404, detail="stock not found")
 
         stock.deleted_at = func.now()
