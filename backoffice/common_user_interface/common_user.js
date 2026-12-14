@@ -404,6 +404,12 @@ const products = [
   }
 ]
 
+const API_BASE_URL = "http://127.0.0.1:8000"
+const GET_ALL_BRANCHES = "/branches"
+const GET_ALL_USERS = "/users"
+const GET_ALL_STOCKS = "/stocks"
+const GET_SINGLE_STOCK = "/stock"
+
 // Functions
 
 function getRndInteger(min, max) {
