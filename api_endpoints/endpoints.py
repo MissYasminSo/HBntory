@@ -1,3 +1,5 @@
+from operator import mod
+
 from fastapi import FastAPI, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import insert, select, func
@@ -67,6 +69,8 @@ async def get_all_users():
             models.user.username,
             models.user.role_id,
             models.user.branch_id,
+            models.user.created_at,
+            models.user.last_updated,
             ).where(models.user.deleted_at.is_(None))
         users = session.execute(query).mappings().all()
     if not users:
@@ -82,6 +86,8 @@ async def get_single_user(user_id: int):
             models.user.username,
             models.user.role_id,
             models.user.branch_id,
+            models.user.created_at,
+            models.user.last_updated,
             ).where(models.user.id==user_id).where(models.user.deleted_at.is_(None))
         user = session.execute(query).mappings().all()
 
@@ -174,7 +180,8 @@ def update_user(user_id: int, user_info: userUpdate):
             admin_role = session.scalar(admin_query)
             if not role or (
                 admin_role
-                and user_info.role_id == admin_role.id
+                and (user_info.role_id == admin_role.id
+                or user.role_id == admin_role.id)
             ):
                 raise HTTPException(status_code=404, detail="role not found")
             user.role_id = role.id
@@ -235,7 +242,14 @@ def delete_user(user_id: int):
 @app.get("/stocks")
 async def get_all_stocks():
     with Session(engine) as session:
-        query=select(models.stock).where(models.stock.deleted_at.is_(None))
+        query=select(
+                models.stock.id,
+                models.stock.product_id,
+                models.stock.branch_id,
+                models.stock.quantity,
+                models.stock.created_at,
+                models.stock.last_updated,
+                ).where(models.stock.deleted_at.is_(None))
         branches = session.execute(query).mappings().all()
     if not branches:
         raise HTTPException(status_code=404, detail="No stock found")
@@ -245,7 +259,14 @@ async def get_all_stocks():
 @app.get("/stocks/branch/{branch_id}")
 async def get_all_branch_stocks(branch_id: int):
     with Session(engine) as session:
-        query=select(models.stock).where(models.stock.deleted_at.is_(None)).where(models.stock.branch_id == branch_id)
+        query=select(
+            models.stock.id,
+            models.stock.product_id,
+            models.stock.branch_id,
+            models.stock.quantity,
+            models.stock.created_at,
+            models.stock.last_updated,
+            ).where(models.stock.deleted_at.is_(None)).where(models.stock.branch_id == branch_id)
         branches = session.execute(query).mappings().all()
     if not branches:
         raise HTTPException(status_code=404, detail="No stock found")
@@ -255,7 +276,14 @@ async def get_all_branch_stocks(branch_id: int):
 @app.get("/stock/{stock_id}")
 async def get_single_stock(stock_id: int):
     with Session(engine) as session:
-        query=select(models.stock).where(models.stock.id==stock_id).where(models.stock.deleted_at.is_(None))
+        query=select(
+            models.stock.id,
+            models.stock.product_id,
+            models.stock.branch_id,
+            models.stock.quantity,
+            models.stock.created_at,
+            models.stock.last_updated,
+            ).where(models.stock.id==stock_id).where(models.stock.deleted_at.is_(None))
         stock = session.execute(query).mappings().all()
 
     if not stock:
