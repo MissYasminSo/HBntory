@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import String, Text, ForeignKey, func, UniqueConstraint
+from sqlalchemy import DateTime, String, Text, ForeignKey, func, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship, DeclarativeBase, validates, object_session
 
 class Base(DeclarativeBase):
@@ -13,12 +13,25 @@ class user(Base):
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False, default=2)
     branch_id:Mapped[int] = mapped_column(ForeignKey("branches.id"), nullable=False)
     password: Mapped[str] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
-    deleted_at: Mapped[datetime] = mapped_column(nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    deleted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
     last_updated: Mapped[datetime] = mapped_column(server_default=func.now())
 
     branch: Mapped['branch'] = relationship(back_populates="users")
     role: Mapped['role'] = relationship(back_populates="users")
+    sessions: Mapped[list["user_session"]] = relationship(back_populates="user")
+
+class user_session(Base):
+    __tablename__ = "sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"),index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    user: Mapped["user"] = relationship(back_populates="sessions")
 
 class role(Base):
     __tablename__ = "roles"
@@ -48,9 +61,9 @@ class stock(Base):
     branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"), nullable=False)
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)
     quantity: Mapped[int] = mapped_column(nullable=False)
-    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
-    last_updated: Mapped[datetime] = mapped_column(server_default=func.now())
-    deleted_at: Mapped[datetime] = mapped_column(nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_updated: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    deleted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
 
     branch: Mapped['branch'] = relationship(back_populates="stocks")
     products: Mapped[list["product"]] = relationship(back_populates="stocks")
