@@ -29,7 +29,7 @@ async def get_all_branches():
     return branches
 
 
-@app.get("/branch/{user_id}")
+@app.get("/branch/{branch_id}")
 async def get_single_branch(branch_id: int):
     with Session(engine) as session:
         query=select(models.branch).where(models.branch.id==branch_id)
