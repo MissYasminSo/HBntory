@@ -22,7 +22,10 @@ app = FastAPI()
 @app.get("/branches")
 async def get_all_branches():
     with Session(engine) as session:
-        query=select(models.branch)
+        query=select(
+            models.branch.id,
+            models.branch.name,
+            )
         branches = session.execute(query).mappings().all()
     if not branches:
         raise HTTPException(status_code=404, detail="No branches found")
@@ -43,7 +46,10 @@ async def get_single_branch(branch_id: int):
 @app.get("/roles")
 async def get_all_roles():
     with Session(engine) as session:
-        query=select(models.role)
+        query=select(
+            models.role.id,
+            models.role.name,
+            )
         roles = session.execute(query).mappings().all()
     if not roles:
         raise HTTPException(status_code=404, detail="No roles found")
