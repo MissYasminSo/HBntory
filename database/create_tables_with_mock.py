@@ -5,6 +5,7 @@ from database_engine import engine
 from sqlalchemy import insert, select
 import requests
 import models
+import random
 
 # put search path to parent dir
 import sys
@@ -71,10 +72,22 @@ def create_mock_entries():
     users = [{"username":"Dzirare", "branch_id":5, "password":"psswrd"},
             {"username":"Zdownie", "branch_id":2, "password":"PassWord"},
             {"username":"MissYasminSo", "branch_id":3, "password":"password"}]
-    stocks = [{"branch_id":3, "product":1, "quantity":10},
-              {"branch_id":3, "product":3, "quantity":20},
-              {"branch_id":4, "product":6, "quantity":60},
-              {"branch_id":5, "product":6, "quantity":30}]
+    product_count_query_url = "http://localhost:5001/api/v1/products"
+    product_count_query_response = requests.get(product_count_query_url)
+    product_count = product_count_query_response.json()["count"]
+    product_id_query_url = f"http://localhost:5001/api/v1/products?limit={product_count}"
+    product_id_query_responde = requests.get(product_id_query_url)
+    products = product_id_query_responde.json()["results"]
+    product_ids = [int(product["id"]) for product in products]
+    stocks = [
+            {
+                "branch_id": branch_id,
+                "product_id": product_id,
+                "quantity": random.randint(0, 100)
+            }
+            for branch_id in range(2, 7)
+            for product_id in product_ids
+        ]
 
     with Session(engine) as session:
         # load exsisting branches from db into a dict
@@ -99,7 +112,7 @@ def create_mock_entries():
         for stock in stocks:
             new_stock = models.stock(
                 branch_id=stock["branch_id"],
-                product_id=stock["product"],
+                product_id=stock["product_id"],
                 quantity=stock["quantity"]
             )
             session.add(new_stock)
