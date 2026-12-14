@@ -95,7 +95,6 @@ def get_product_name(name: str):
     except ValueError:
         return {"error": "API returned invalid JSON"}
 
-    # Normalise: single dict, list, or wrapper like {"results": [...]}
     if isinstance(data, dict):
         data = data.get("results", [data])
 
@@ -139,6 +138,15 @@ def get_product_max_price(price: int):
     ]
 
     return "\n\n".join(lines) if lines else "No Products in price range"
+
+
+@mcp.tool
+def list_all_products():
+    """List all available products in the database, so if one is listed as 'discontinued',
+    it will not be included
+
+    Use this tool if explicitly asked for all available products"""
+
 
 
 if __name__ == "__main__":
