@@ -1,6 +1,7 @@
 from operator import mod
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import insert, select, func
 from sqlalchemy.exc import IntegrityError
@@ -17,7 +18,13 @@ from backoffice.security import get_hashed_password
 
 
 app = FastAPI()
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/branches")
 async def get_all_branches():
