@@ -109,9 +109,11 @@ async function displayBranchStock(userID) {
   // Display all stock within user's branch
   const tableBody = document.querySelector('tbody');
   let add_coloured = true;
+  console.log('Branch Stock Data:');
+  console.log(branchStockData);
   for (let stock of branchStockData) {
     let tableRow = document.createElement('tr');
-    tableRow = populateTableRow(tableRow, stock['stock']['product_id'], productObjects[stock['stock']['product_id']], stock['stock']['quantity']);
+    tableRow = populateTableRow(tableRow, stock['product_id'], productObjects[stock['product_id']], stock['quantity']);
     
     add_coloured ? tableRow.classList.add('coloured') : tableRow.classList.add('non-coloured');
     add_coloured = !add_coloured;
