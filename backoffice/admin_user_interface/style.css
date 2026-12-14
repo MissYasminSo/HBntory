@@ -1,0 +1,109 @@
+:root {
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: black;
+    padding: 0;
+    margin: 0;
+}
+
+#background {
+    display: grid;
+    position: absolute;
+    height: 100vh;
+    width: 100vw;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    padding: 0;
+    column-gap: 1rem;
+}
+
+.background-image {
+    height: 100vh;
+    width: 100%;
+}
+
+#products-section {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    height: 90vh;
+    min-height: 600px;
+    min-width: 1000px;
+    width: 1200px;
+    max-width: 1440px;
+    background-color: lightcyan;
+    border: 5px solid white;
+    border-radius: 15px;
+    box-shadow: 0px 0px 10px black;
+}
+
+header {
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    background-color: lightskyblue;
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+}
+
+#table-wrapper {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+#product-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+tr {
+    height: 3rem;
+    transition: background-color 0.2s;
+}
+
+.coloured {
+    background-color: lightblue;
+}
+
+.coloured:hover {
+    background-color: rgb(149, 187, 200);
+}
+
+.non-coloured:hover {
+    background-color: rgb(195, 223, 223);
+}
+
+th, td {
+    position: sticky;
+    top: 0;
+    text-align: center;
+    width: 200px;
+}
+
+#product-table thead th,
+#product-table thead td {
+    position: sticky;
+    top: 0;
+    background: orange;
+    z-index: 1;
+}
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    background-color: lightskyblue;
+    width: 100%;
+    border-bottom-left-radius: 15px;
+    border-bottom-right-radius: 15px;
+}
+
+footer p {
+    padding: 0 20px;
+}
