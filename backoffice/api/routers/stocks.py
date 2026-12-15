@@ -116,9 +116,19 @@ async def create_stock(stock: stockCreate, user_id: int = Depends(require_common
 @router.put("/{stock_id}")
 def update_stock(stock_id: int, stock_info: stockUpdate, user_id: int = Depends(require_common_user)):
     with Session(engine) as session:
+        account = session.get(models.user, user_id)
+        if not account or account.deleted_at:
+            raise HTTPException(status_code=401, detail="Invalid user")
+
         stock = session.get(models.stock, stock_id)
         if not stock or stock.deleted_at:
             raise HTTPException(status_code=404, detail="stock not found")
+
+        if account.branch_id != stock.branch_id:
+            raise HTTPException(
+                status_code=403,
+                detail="You can only manage stocks in your own branch"
+            )
 
         if stock.quantity < 0:
             raise HTTPException(status_code=400, detail="stock is less than 0")
