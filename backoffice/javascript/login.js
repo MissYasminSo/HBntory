@@ -1,6 +1,6 @@
 const form = document.getElementById('login-form');
-const common_user_page = "../common_user_interface/common_user.html";
-const admin_user_page = "../admin_user_interface/admin_user.html";
+const common_user_page = "common_user.html";
+const admin_user_page = "admin_user.html";
 
 // BASE API
 const API_BASE_URL = "http://127.0.0.1:8000"
