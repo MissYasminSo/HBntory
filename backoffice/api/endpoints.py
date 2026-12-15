@@ -4,6 +4,7 @@ from backoffice.api.routers import branches, roles, auth, users, stocks
 
 
 app = FastAPI()
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:3000"],
