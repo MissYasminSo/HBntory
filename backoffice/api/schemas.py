@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-
+# Auth
 class LoginRequest(BaseModel):
     username: str
     password: str
@@ -11,6 +11,12 @@ class UserResponse(BaseModel):
     username: str
     role_id: int
     branch_id: int
+
+
+# Branch
+class BranchResponse(BaseModel):
+    id: int
+    name: str
 
 
 class userCreate(BaseModel):
