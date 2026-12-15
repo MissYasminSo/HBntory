@@ -26,10 +26,25 @@ def formatter(p: dict) -> dict:
 
 @mcp.tool
 def get_product_id(id: int):
-    """ Retriving the information of a product by it's unique ID,
+    """ Get one product by its unique product ID.
 
-        this tool would be used when the user explicitly provides you with a product's ID
-        return the product's ID, SKU and Name for validation """
+    Use this when the user gives a product ID (for example "product 42" or
+    "ID 1042"). An ID is a whole number. Do not use it when the user gives a
+    product name, a SKU code with letters or dashes, or a price limit.
+
+    Input:
+    - product_id (integer). Use the number the user gave, as a plain whole
+    number. Never guess an ID. If the user's number is unclear, ask them.
+
+    Output (JSON):
+    - A single product with {product_id, sku, name}. It does not include price
+    or stock. If the user also asked for price or stock, say this lookup
+    doesn't return it, and use the name or branch tools instead.
+    - Give the ID, SKU and name exactly as returned.
+    - If no product is found, say there is no product with that ID. Ask the
+    user to check the number. Do not suggest other products from memory.
+    - If the call fails, do not invent a product. Tell the user you couldn't
+    retrieve the information right now. """
     response = requests.get(f"{PRODUCT_URL}/api/v1/products/{id}")
     if response.status_code != 200:
         return f"API Error {response.status_code}"
@@ -48,11 +63,28 @@ def get_product_id(id: int):
 
 @mcp.tool
 def get_product_sku(sku_prefix: str):
-    """Retrieve all products whose SKU starts with the given prefix (e.g. "HB-S").
+    """Find products whose SKU starts with a given prefix.
 
-    Use this tool if the client/user provides a full or partial SKU.
-    Returns a list of matching products, each with SKU, Name and Price.
-    """
+    Use this when the user gives a SKU, full or partial (for example "HB-S" or
+    "HB-S-1042"). A SKU is a short code of letters, numbers and dashes, not a
+    product name. Do not use it when the user gives a product name or a price
+    limit.
+
+    Input:
+    - sku_prefix (string). Copy the code exactly as the user wrote it, with the
+    same dashes and letters. Do not add, remove or fix characters. If the
+    user gave a full SKU, pass the full SKU.
+
+    Output (JSON):
+    - "products" is a list of {sku, name, price}. A short prefix can match many
+    products.
+    - If there is one match, give its SKU, name and price exactly as returned.
+    - If there are several matches, list each SKU, name and price. If there are
+    more than 10, list the first 10 and say how many more there are.
+    - If the list is empty, say no product was found with that SKU. Ask the user
+    to check the code. Do not suggest SKUs or products from memory.
+    - If the call fails, do not invent products. Tell the user you couldn't
+    retrieve the information right now."""
     prefix = (sku_prefix or "").strip()
     if not prefix:
         return {"error": "No SKU provided"}
@@ -87,11 +119,27 @@ def get_product_sku(sku_prefix: str):
 
 @mcp.tool
 def get_product_name(name: str):
-    """Retrieve product information based on a full or partial product name.
+    """Find products by full or partial name.
 
-    Use this tool when the user provides the name of a product.
-    Returns a list of all matching products, each with ID, Name and Price.
-    """
+    Use this when the user gives a product name, or part of one (for example
+    "do you have any mugs?" or "how much is the Blue Mug?"). Do not use it to
+    list all products or when the user gives only a price limit.
+
+    Input:
+    - name (string). Use the words the user gave, without extra words like
+    "the" or "please". Do not correct spelling or guess a different name.
+
+    Output (JSON):
+    - "products" is a list of {product_id, name, price}. It may contain more
+    than one match.
+    - If there is one match, give its name and price exactly as returned.
+    - If there are several matches, list each name and price, or ask which one
+    the user means if they wanted a single product.
+    - If the list is empty, say you couldn't find a product with that name. Ask
+    the user to check the spelling or try another word. Do not suggest
+    products from memory.
+    - If the call fails, do not invent products. Tell the user you couldn't
+    retrieve the information right now."""
     query = (name or "").strip()
     if not query:
         return {"error": "No product name provided"}
@@ -126,9 +174,25 @@ def get_product_name(name: str):
 
 @mcp.tool
 def get_product_max_price(price: int):
-    """Retrieves product information based on the max price of a product,
-    use this tool if the User explicitly asks for a list of products with a maximum price of the number provided,
-    Return a list of each product and its price if it isn't discontinued"""
+    """Find products priced at or below a maximum price.
+
+    Use this when the user asks for products under, below, up to, or at most a
+    given price (for example "what can I get for under 20?"). Do not use it for
+    a specific named product or when no price limit is given.
+
+    Input:
+    - max_price (number). Use the number the user gave, without a currency
+    symbol. If the user gave no number, ask them for one. Never guess it.
+
+    Output (JSON):
+    - "products" is a list of {product_id, name, price}. Every price is at or
+    below max_price. Discontinued products are never included.
+    - Show each product with its name and price exactly as returned. If there
+    are many, list the first 10 and say how many more there are.
+    - If the list is empty, say no products were found at or under that price.
+    Do not suggest products from memory.
+    - If the call fails, do not invent products. Tell the user you couldn't
+    retrieve the list right now."""
     try:
         response = requests.get(f"{PRODUCT_URL}/api/v1/products")
         data = response.json()
@@ -153,10 +217,23 @@ def get_product_max_price(price: int):
 
 @mcp.tool
 def list_all_products():
-    """List all available products in the database, so if one is listed as 'discontinued',
-    it will not be included
-    Use this tool if explicitly asked to get, list or display all products
-    or asks a general question that isn't about a specific SKU."""
+    """List all products that are currently available.
+
+    Use this when the user asks to list, show or display all products, or asks a
+    general question that is not about one specific product (for example "what do
+    you sell?"). Do not use it when the user names a specific product or SKU.
+
+    Input:
+    - none
+
+    Output (JSON):
+    - Each product has: product_id, name, price (and any other fields returned).
+    - Discontinued products are never included. If the user asks about a product
+    that is not in the list, say you don't have it available. Do not say it is
+    discontinued, because you can't tell the difference between discontinued
+    and nonexistent.
+    - If the list is empty or the call fails, do not invent products. Tell the
+  user you couldn't retrieve the product list right now."""
     try:
         response = requests.get(f"{PRODUCT_URL}/api/v1/products", params={"limit": product_count})
  
@@ -176,13 +253,21 @@ def list_all_products():
 
 @mcp.tool
 def product_by_branch(branch_id: int):
-    """Get the stock of every product in a branch.
+    """Get the stock of every product at ONE branch.
 
-    Use this to see what is in stock at a given branch.
-    Refer to the Branches Name
-    Returns each product's name, price and quantity in stock
-    Always display the asked for information.
-    """
+    Use this when the user asks what is in stock at a branch, or how many of a
+    product a branch has.
+
+    Input:
+    - branch_id (integer). If the user gave a branch NAME, get the ID first with
+    find_branch. Never guess an ID.
+
+    Output (JSON):
+    - ok = true: "products" is a list of {product_id, name, price, quantity}.
+    Show the user the products they asked about, with name, price and quantity
+    exactly as returned.
+    - ok = false: do not invent stock numbers. Tell the user you couldn't
+    retrieve the stock right now.    """
     try:
         response = requests.get(
             f"{STOCK_URL}/stocks/branch/{branch_id}",
