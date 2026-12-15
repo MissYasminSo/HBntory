@@ -111,4 +111,4 @@ def get_me(user_id: int = Depends(get_current_user)) -> AuthUserResponse:
                 detail="User not found or inactive"
             )
 
-        return UserResponse(**account)
+        return AuthUserResponse(**account)
