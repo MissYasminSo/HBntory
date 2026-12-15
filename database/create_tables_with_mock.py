@@ -88,7 +88,6 @@ def create_mock_entries():
             for branch_id in range(2, 7)
             for product_id in product_ids
         ]
-
     with Session(engine) as session:
         # load exsisting branches from db into a dict
         branches = {b.name: b for b in session.scalars(select(models.branch)).all()}
