@@ -1,20 +1,21 @@
 from operator import mod
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response, Cookie
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.orm import Session
-from sqlalchemy import insert, select, func
+from sqlalchemy.orm import Session, query
+from sqlalchemy import insert, select, func, update
 from sqlalchemy.exc import IntegrityError
 from database import models
 from database.database_engine import engine
 from pydantic import BaseModel
+from datetime import datetime, timezone, timedelta
 
 # put search path to parent dir
 import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-from backoffice.security import get_hashed_password
+from backoffice.security import get_hashed_password, verify_password, generate_session_token, hash_session_token, validate_session
 
 
 app = FastAPI()
@@ -223,6 +224,86 @@ def update_user(user_id: int, user_info: userUpdate):
             "role_id": user.role_id,
             "branch_id": user.branch_id,
         }
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+@app.post("/user/login")
+def login(credentials: LoginRequest, response: Response):
+
+    with Session(engine) as session:
+        query = select(models.user).where(models.user.username == credentials.username).where(models.user.deleted_at.is_(None))
+        account = session.scalar(query)
+
+        if not account or not verify_password(
+            credentials.password,
+            account.password
+        ):
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid username or password"
+            )
+
+        token = generate_session_token()
+        token_hash = hash_session_token(token)
+        token_validity_hours = 10
+
+        new_session = models.user_session(
+            user_id=account.id,
+            token_hash=token_hash,
+            expires_at=datetime.now(timezone.utc) + timedelta(hours=token_validity_hours)
+        )
+
+        session.add(new_session)
+        session.commit()
+
+    response.set_cookie(
+        key="session_token",
+        value=token,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        max_age=token_validity_hours * 60 * 60
+    )
+
+    return {"message": "Login successful"}
+
+
+@app.post("/user/logout-all")
+def logout_all(response: Response, session_token: str | None = Cookie(default=None, include_in_schema=False)):
+    if session_token is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Not authenticated"
+        )
+
+    user_id = validate_session(session_token)
+
+    with Session(engine) as session:
+        session.execute(
+            update(models.user_session)
+            .where(
+                models.user_session.user_id == user_id,
+                models.user_session.revoked_at.is_(None)
+            )
+            .values(
+                revoked_at=datetime.now(timezone.utc)
+            )
+        )
+
+        session.commit()
+
+    response.delete_cookie(
+        key="session_token",
+        httponly=True,
+        secure=True,
+        samesite="lax"
+    )
+
+    return {"message": "All sessions revoked"}
 
 
 @app.delete("/user/{user_id}")
