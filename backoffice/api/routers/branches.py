@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, status
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
@@ -24,7 +24,7 @@ def get_all_branches(user_id: int = Depends(get_current_user)) -> list[BranchRes
         branches = session.execute(query).mappings().all()
 
     if not branches:
-        raise HTTPException(status_code=404, detail="no branches found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="no branches found")
 
     return [BranchResponse(**branch) for branch in branches]
 
@@ -41,6 +41,6 @@ def get_single_branch(branch_id: int, user_id: int = Depends(get_current_user)) 
         branch = session.execute(query).mappings().one_or_none()
 
     if not branch:
-        raise HTTPException(status_code=404, detail="branch not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="branch not found")
 
     return BranchResponse(**branch)

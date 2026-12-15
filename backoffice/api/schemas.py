@@ -19,6 +19,12 @@ class BranchResponse(BaseModel):
     name: str
 
 
+# Role
+class RoleResponse(BaseModel):
+    id: int
+    name: str
+
+
 class userCreate(BaseModel):
     username: str
     password: str
