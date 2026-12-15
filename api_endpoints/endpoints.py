@@ -306,6 +306,33 @@ def logout_all(response: Response, session_token: str | None = Cookie(default=No
     return {"message": "All sessions revoked"}
 
 
+@app.get("/user/me")
+def get_me(session_token: str | None = Cookie(default=None, include_in_schema=False)):
+    if session_token is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Not authenticated"
+        )
+
+    user_id = validate_session(session_token)
+
+    with Session(engine) as session:
+        account = session.get(models.user, user_id)
+
+        if account is None or account.deleted_at is not None:
+            raise HTTPException(
+                status_code=401,
+                detail="User not found or inactive"
+            )
+
+        return {
+            "id": account.id,
+            "username": account.username,
+            "role_id": account.role_id,
+            "branch_id": account.branch_id
+        }
+
+
 @app.delete("/user/{user_id}")
 def delete_user(user_id: int):
     with Session(engine) as session:
