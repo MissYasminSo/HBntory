@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-from backoffice.security import get_hashed_password
+from backoffice.api.security import get_hashed_password
 
 
 def init_db():

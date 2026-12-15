@@ -1,4 +1,5 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from datetime import datetime
 
 # Auth
 class LoginRequest(BaseModel):
@@ -24,6 +25,24 @@ class RoleResponse(BaseModel):
     id: int
     name: str
 
+# Stock
+class StockResponse(BaseModel):
+    id: int
+    product_id: int
+    branch_id: int
+    quantity: int
+    created_at: datetime
+    last_updated: datetime
+
+
+class StockCreate(BaseModel):
+    product_id: int
+    quantity: int = Field(ge=0)
+
+
+class StockUpdate(BaseModel):
+    quantity: int
+
 
 class userCreate(BaseModel):
     username: str
@@ -37,13 +56,3 @@ class userUpdate(BaseModel):
     role_id: int | None = None
     branch_id: int | None = None
     password: str | None = None
-
-
-class stockCreate(BaseModel):
-    branch_id: int
-    product_id: int
-    quantity: int
-
-
-class stockUpdate(BaseModel):
-    quantity: int
