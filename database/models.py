@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import DateTime, String, Text, ForeignKey, func, UniqueConstraint
+from sqlalchemy import DateTime, String, Text, ForeignKey, func, UniqueConstraint, null
 from sqlalchemy.orm import Mapped, mapped_column, relationship, DeclarativeBase, validates, object_session
 
 class Base(DeclarativeBase):
@@ -13,9 +13,9 @@ class user(Base):
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False, default=2)
     branch_id:Mapped[int] = mapped_column(ForeignKey("branches.id"), nullable=False)
     password: Mapped[str] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    last_updated: Mapped[datetime | None] = mapped_column(server_default=func.now(), nullable=True, onupdate=func.now())
+    last_updated: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False, onupdate=func.now())
 
     branch: Mapped['branch'] = relationship(back_populates="users")
     role: Mapped['role'] = relationship(back_populates="users")

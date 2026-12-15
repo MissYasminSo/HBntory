@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 
 from database import models
 from database.database_engine import engine
-from backoffice.api.schemas import LoginRequest, UserResponse
+from backoffice.api.schemas import LoginRequest, AuthUserResponse
 from backoffice.api.security import (
     verify_password,
     generate_session_token,
@@ -91,7 +91,7 @@ def logout_all(response: Response, user_id: int = Depends(get_current_user)) -> 
 
 
 @router.get("/me")
-def get_me(user_id: int = Depends(get_current_user)) -> UserResponse:
+def get_me(user_id: int = Depends(get_current_user)) -> AuthUserResponse:
     with Session(engine) as session:
         query = select(
             models.user.id,
