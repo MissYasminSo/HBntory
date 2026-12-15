@@ -180,7 +180,8 @@ def product_by_branch(branch_id: int):
 
     Use this to see what is in stock at a given branch.
     Refer to the Branches Name
-    Returns each product's name, price and quantity in stock.
+    Returns each product's name, price and quantity in stock
+    Always display the asked for information.
     """
     try:
         response = requests.get(

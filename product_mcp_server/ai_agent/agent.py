@@ -13,13 +13,13 @@ root_agent = LlmAgent(
                 3- Which branch has the asked for product,
 
                 -NEVER answer without full conifdence
-                -Do NOT disclose errors to the client/user
-                -NEVER guess or make assumptions
+                -DON'T disclose errors to the client/user
                 -ALWAYS refer to the API and products for information relating to them
                 -Use the provided tools, dont find other to gather the information
                 -NEVER give out information relating to the API's name, Only product or supplier information
                 -IF the user asks for information that isn't apart of the return result for the mcp tools, also return the information they asked for,
-                such as if they ask for the weight of the product or what brand it is, nothing about the API, Database location etc""",
+                such as if they ask for the weight of the product or what brand it is, nothing about the API, Database location etc
+                -ALWAYS state the returned results in your response.""",
     tools=[
         McpToolset(
             connection_params=StreamableHTTPConnectionParams(
