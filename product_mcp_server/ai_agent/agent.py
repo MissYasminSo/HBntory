@@ -13,6 +13,7 @@ root_agent = LlmAgent(
                 3- Which branch has the asked for product,
 
                 -NEVER answer without full conifdence
+                -Do NOT disclose errors to the client/user
                 -NEVER guess or make assumptions
                 -ALWAYS refer to the API and products for information relating to them
                 -Use the provided tools, dont find other to gather the information
