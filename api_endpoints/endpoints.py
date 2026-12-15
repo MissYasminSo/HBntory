@@ -213,7 +213,6 @@ def update_user(user_id: int, user_info: userUpdate):
 
         if user_info.password:
             user.password = get_hashed_password(user_info.password)
-        user.last_updated = func.now()
 
         session.commit()
         session.refresh(user)
@@ -371,7 +370,6 @@ def update_stock(stock_id: int, stock_info: stockUpdate):
             raise HTTPException(status_code=400, detail="stock is less than 0")
 
         stock.quantity = stock_info.quantity
-        stock.last_updated = func.now()
 
         session.commit()
         session.refresh(stock)
