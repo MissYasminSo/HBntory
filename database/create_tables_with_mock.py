@@ -53,7 +53,7 @@ def add_default_entries():
             username="admin",
             branch_id=admin_branch.id,
             role_id=admin_role.id,
-            password=get_hashed_password("verysecrurepassword???")
+            password=get_hashed_password("admin")
         )
         session.add(new_user)
 
