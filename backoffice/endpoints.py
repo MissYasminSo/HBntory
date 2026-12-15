@@ -8,12 +8,6 @@ from database import models
 from database.database_engine import engine
 from pydantic import BaseModel
 from datetime import datetime, timezone, timedelta
-
-# put search path to parent dir
-import sys
-from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parent.parent))
-
 from backoffice.security import get_hashed_password, verify_password, generate_session_token, hash_session_token, validate_session, get_current_user, require_admin, require_common_user
 
 
