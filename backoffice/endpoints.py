@@ -8,7 +8,7 @@ from database import models
 from database.database_engine import engine
 from pydantic import BaseModel
 from datetime import datetime, timezone, timedelta
-from backoffice.security import get_hashed_password, verify_password, generate_session_token, hash_session_token, validate_session, get_current_user, require_admin, require_common_user
+from backoffice.api.security import get_hashed_password, verify_password, generate_session_token, hash_session_token, validate_session, get_current_user, require_admin, require_common_user
 
 
 app = FastAPI()
