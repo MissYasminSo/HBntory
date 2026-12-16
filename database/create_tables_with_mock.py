@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-from backoffice.security import get_hashed_password
+from backoffice.api.security import get_hashed_password
 
 
 def init_db():
@@ -71,7 +71,8 @@ def create_mock_entries():
     branch_locations = ["admin", "springvale", "sydenham", "bundoora", "keilor plains", "yarraville"]
     users = [{"username":"Dzirare", "branch_id":5, "password":"psswrd"},
             {"username":"Zdownie", "branch_id":2, "password":"PassWord"},
-            {"username":"MissYasminSo", "branch_id":3, "password":"password"}]
+            {"username":"MissYasminSo", "branch_id":3, "password":"password"},
+            {"username":"string", "branch_id":4, "password":"string"}]
     product_count_query_url = "http://localhost:5001/api/v1/products"
     product_count_query_response = requests.get(product_count_query_url)
     product_count = product_count_query_response.json()["count"]

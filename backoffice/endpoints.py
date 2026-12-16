@@ -1,6 +1,5 @@
 from operator import mod
-
-from fastapi import FastAPI, HTTPException, Response, Cookie
+from fastapi import FastAPI, HTTPException, Response, Cookie, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session, query
 from sqlalchemy import insert, select, func, update
@@ -9,13 +8,7 @@ from database import models
 from database.database_engine import engine
 from pydantic import BaseModel
 from datetime import datetime, timezone, timedelta
-
-# put search path to parent dir
-import sys
-from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parent.parent))
-
-from backoffice.security import get_hashed_password, verify_password, generate_session_token, hash_session_token, validate_session
+from backoffice.security import get_hashed_password, verify_password, generate_session_token, hash_session_token, validate_session, get_current_user, require_admin, require_common_user
 
 
 app = FastAPI()
@@ -27,8 +20,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 @app.get("/branches")
-async def get_all_branches():
+async def get_all_branches(user_id: int = Depends(get_current_user)):
     with Session(engine) as session:
         query=select(
             models.branch.id,
@@ -41,7 +35,7 @@ async def get_all_branches():
 
 
 @app.get("/branch/{branch_id}")
-async def get_single_branch(branch_id: int):
+async def get_single_branch(branch_id: int, user_id: int = Depends(get_current_user)):
     with Session(engine) as session:
         query=select(models.branch).where(models.branch.id==branch_id)
         branch = session.execute(query).mappings().all()
@@ -52,7 +46,7 @@ async def get_single_branch(branch_id: int):
 
 
 @app.get("/roles")
-async def get_all_roles():
+async def get_all_roles(user_id: int = Depends(require_admin)):
     with Session(engine) as session:
         query=select(
             models.role.id,
@@ -65,7 +59,7 @@ async def get_all_roles():
 
 
 @app.get("/role/{role_id}")
-async def get_single_role(role_id: int):
+async def get_single_role(role_id: int, user_id: int = Depends(require_admin)):
     with Session(engine) as session:
         query=select(models.role).where(models.role.id==role_id)
         role = session.execute(query).mappings().all()
@@ -76,7 +70,7 @@ async def get_single_role(role_id: int):
 
 
 @app.get("/users")
-async def get_all_users():
+async def get_all_users(user_id: int = Depends(require_admin)):
     with Session(engine) as session:
         query=select(
             models.user.id,
@@ -92,24 +86,6 @@ async def get_all_users():
     return users
 
 
-@app.get("/user/{user_id}")
-async def get_single_user(user_id: int):
-    with Session(engine) as session:
-        query=select(
-            models.user.id,
-            models.user.username,
-            models.user.role_id,
-            models.user.branch_id,
-            models.user.created_at,
-            models.user.last_updated,
-            ).where(models.user.id==user_id).where(models.user.deleted_at.is_(None))
-        user = session.execute(query).mappings().all()
-
-    if not user:
-        raise HTTPException(status_code=404, detail="user not found")
-    return user
-
-
 class userCreate(BaseModel):
     username: str
     password: str
@@ -118,7 +94,7 @@ class userCreate(BaseModel):
 
 
 @app.post("/user")
-async def create_user(user: userCreate):
+async def create_user(user: userCreate, user_id: int = Depends(require_admin)):
     with Session(engine) as session:
         query = select(models.branch).where(models.branch.id == user.branch_id)
         branch = session.scalar(query)
@@ -164,6 +140,112 @@ async def create_user(user: userCreate):
         }
 
 
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+@app.post("/user/login")
+def login(credentials: LoginRequest, response: Response):
+    with Session(engine) as session:
+        query = select(models.user).where(models.user.username == credentials.username).where(models.user.deleted_at.is_(None))
+        account = session.scalar(query)
+
+        if not account or not verify_password(
+            credentials.password,
+            account.password
+        ):
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid username or password"
+            )
+
+        token = generate_session_token()
+        token_hash = hash_session_token(token)
+        token_validity_hours = 10
+
+        new_session = models.user_session(
+            user_id=account.id,
+            token_hash=token_hash,
+            expires_at=datetime.now(timezone.utc) + timedelta(hours=token_validity_hours)
+        )
+
+        session.add(new_session)
+        session.commit()
+
+    response.set_cookie(
+        key="session_token",
+        value=token,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        max_age=token_validity_hours * 60 * 60
+    )
+
+    return {"message": "Login successful"}
+
+
+@app.post("/user/logout-all")
+def logout_all(response: Response, session_token: str | None = Cookie(default=None, include_in_schema=False), user_id: int = Depends(get_current_user)):
+    if session_token is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Not authenticated"
+        )
+
+    user_id = validate_session(session_token)
+
+    with Session(engine) as session:
+        session.execute(
+            update(models.user_session)
+            .where(
+                models.user_session.user_id == user_id,
+                models.user_session.revoked_at.is_(None)
+            )
+            .values(
+                revoked_at=datetime.now(timezone.utc)
+            )
+        )
+
+        session.commit()
+
+    response.delete_cookie(
+        key="session_token",
+        httponly=True,
+        secure=True,
+        samesite="lax"
+    )
+
+    return {"message": "All sessions revoked"}
+
+
+@app.get("/user/me")
+def get_me(session_token: str | None = Cookie(default=None, include_in_schema=False), user_id: int = Depends(get_current_user)):
+    if session_token is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Not authenticated"
+        )
+
+    user_id = validate_session(session_token)
+
+    with Session(engine) as session:
+        account = session.get(models.user, user_id)
+
+        if account is None or account.deleted_at is not None:
+            raise HTTPException(
+                status_code=401,
+                detail="User not found or inactive"
+            )
+
+        return {
+            "id": account.id,
+            "username": account.username,
+            "role_id": account.role_id,
+            "branch_id": account.branch_id
+        }
+
+
 class userUpdate(BaseModel):
     username: str | None = None
     role_id: int | None = None
@@ -172,7 +254,7 @@ class userUpdate(BaseModel):
 
 
 @app.put("/user/{user_id}")
-def update_user(user_id: int, user_info: userUpdate):
+def update_user(user_id: int, user_info: userUpdate, admin_id: int = Depends(require_admin)):
     with Session(engine) as session:
         user = session.get(models.user, user_id)
         if not user or user.deleted_at:
@@ -226,115 +308,26 @@ def update_user(user_id: int, user_info: userUpdate):
         }
 
 
-class LoginRequest(BaseModel):
-    username: str
-    password: str
-
-
-@app.post("/user/login")
-def login(credentials: LoginRequest, response: Response):
-
+@app.get("/user/{user_id}")
+async def get_single_user(user_id: int, admin_id: int = Depends(require_admin)):
     with Session(engine) as session:
-        query = select(models.user).where(models.user.username == credentials.username).where(models.user.deleted_at.is_(None))
-        account = session.scalar(query)
+        query=select(
+            models.user.id,
+            models.user.username,
+            models.user.role_id,
+            models.user.branch_id,
+            models.user.created_at,
+            models.user.last_updated,
+            ).where(models.user.id==user_id).where(models.user.deleted_at.is_(None))
+        user = session.execute(query).mappings().all()
 
-        if not account or not verify_password(
-            credentials.password,
-            account.password
-        ):
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid username or password"
-            )
-
-        token = generate_session_token()
-        token_hash = hash_session_token(token)
-        token_validity_hours = 10
-
-        new_session = models.user_session(
-            user_id=account.id,
-            token_hash=token_hash,
-            expires_at=datetime.now(timezone.utc) + timedelta(hours=token_validity_hours)
-        )
-
-        session.add(new_session)
-        session.commit()
-
-    response.set_cookie(
-        key="session_token",
-        value=token,
-        httponly=True,
-        secure=True,
-        samesite="lax",
-        max_age=token_validity_hours * 60 * 60
-    )
-
-    return {"message": "Login successful"}
-
-
-@app.post("/user/logout-all")
-def logout_all(response: Response, session_token: str | None = Cookie(default=None, include_in_schema=False)):
-    if session_token is None:
-        raise HTTPException(
-            status_code=401,
-            detail="Not authenticated"
-        )
-
-    user_id = validate_session(session_token)
-
-    with Session(engine) as session:
-        session.execute(
-            update(models.user_session)
-            .where(
-                models.user_session.user_id == user_id,
-                models.user_session.revoked_at.is_(None)
-            )
-            .values(
-                revoked_at=datetime.now(timezone.utc)
-            )
-        )
-
-        session.commit()
-
-    response.delete_cookie(
-        key="session_token",
-        httponly=True,
-        secure=True,
-        samesite="lax"
-    )
-
-    return {"message": "All sessions revoked"}
-
-
-@app.get("/user/me")
-def get_me(session_token: str | None = Cookie(default=None, include_in_schema=False)):
-    if session_token is None:
-        raise HTTPException(
-            status_code=401,
-            detail="Not authenticated"
-        )
-
-    user_id = validate_session(session_token)
-
-    with Session(engine) as session:
-        account = session.get(models.user, user_id)
-
-        if account is None or account.deleted_at is not None:
-            raise HTTPException(
-                status_code=401,
-                detail="User not found or inactive"
-            )
-
-        return {
-            "id": account.id,
-            "username": account.username,
-            "role_id": account.role_id,
-            "branch_id": account.branch_id
-        }
+    if not user:
+        raise HTTPException(status_code=404, detail="user not found")
+    return user
 
 
 @app.delete("/user/{user_id}")
-def delete_user(user_id: int):
+def delete_user(user_id: int, admin_id: int = Depends(require_admin)):
     with Session(engine) as session:
         user = session.get(models.user, user_id)
         admin_query = select(models.role).where(models.role.name == "admin")
@@ -360,7 +353,7 @@ def delete_user(user_id: int):
 
 
 @app.get("/stocks")
-async def get_all_stocks():
+async def get_all_stocks(user_id: int = Depends(require_common_user)):
     with Session(engine) as session:
         query=select(
                 models.stock.id,
@@ -377,7 +370,7 @@ async def get_all_stocks():
 
 
 @app.get("/stocks/branch/{branch_id}")
-async def get_all_branch_stocks(branch_id: int):
+async def get_all_branch_stocks(branch_id: int, user_id: int = Depends(require_common_user)):
     with Session(engine) as session:
         query=select(
             models.stock.id,
@@ -394,7 +387,7 @@ async def get_all_branch_stocks(branch_id: int):
 
 
 @app.get("/stock/{stock_id}")
-async def get_single_stock(stock_id: int):
+async def get_single_stock(stock_id: int, user_id: int = Depends(require_common_user)):
     with Session(engine) as session:
         query=select(
             models.stock.id,
@@ -418,7 +411,7 @@ class stockCreate(BaseModel):
 
 
 @app.post("/stock")
-async def create_stock(stock: stockCreate):
+async def create_stock(stock: stockCreate, user_id: int = Depends(require_common_user)):
     with Session(engine) as session:
         query = select(models.branch).where(models.branch.id == stock.branch_id)
         branch = session.scalar(query)
@@ -468,7 +461,7 @@ class stockUpdate(BaseModel):
 
 
 @app.put("/stock/{stock_id}")
-def update_stock(stock_id: int, stock_info: stockUpdate):
+def update_stock(stock_id: int, stock_info: stockUpdate, user_id: int = Depends(require_common_user)):
     with Session(engine) as session:
         stock = session.get(models.stock, stock_id)
         if not stock or stock.deleted_at:
@@ -491,7 +484,7 @@ def update_stock(stock_id: int, stock_info: stockUpdate):
 
 
 @app.delete("/stock/{stock_id}")
-def delete_stock(stock_id: int):
+def delete_stock(stock_id: int, user_id: int = Depends(require_common_user)):
     with Session(engine) as session:
         stock = session.get(models.stock, stock_id)
         if not stock or stock.deleted_at:
