@@ -1,0 +1,130 @@
+:root {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --error: #b3261e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background-color: black;
+  padding: 0;
+  margin: 0;
+  height: 100vh;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 90vh;
+  min-height: 500px;
+  width: 760px;
+  max-width: 95vw;
+  background-color: lightcyan;
+  border: 5px solid white;
+  border-radius: 15px;
+  box-shadow: 0px 0px 10px black;
+}
+
+header {
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: lightskyblue;
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+}
+header h1 { font-size: 18px; margin: 0; font-weight: 600; padding: 14px 0; }
+header button {
+  background: orange;
+  border: 0;
+  color: black;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+header button:hover { background: darkorange; }
+
+#log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.empty { margin: auto; color: #4a6a73; text-align: center; }
+
+.msg {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  transition: background-color 0.2s;
+}
+.msg.user {
+  align-self: flex-end;
+  background: orange;
+  color: black;
+  border-bottom-right-radius: 4px;
+}
+.msg.user:hover { background: darkorange; }
+.msg.bot {
+  align-self: flex-start;
+  background: lightblue;
+  border-bottom-left-radius: 4px;
+}
+.msg.bot:hover { background: rgb(149, 187, 200); }
+.msg.error {
+  align-self: flex-start;
+  background: white;
+  color: var(--error);
+  border: 1px solid var(--error);
+}
+.typing { color: #4a6a73; font-style: italic; }
+
+form {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px;
+  background-color: lightskyblue;
+  width: 100%;
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+}
+textarea {
+  flex: 1;
+  resize: none;
+  max-height: 140px;
+  padding: 10px 12px;
+  border: 1px solid white;
+  border-radius: 12px;
+  background: lightcyan;
+  color: black;
+  font: inherit;
+}
+textarea:focus { outline: 2px solid orange; outline-offset: -1px; }
+#send {
+  background: orange;
+  color: black;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+#send:hover:not(:disabled) { background: darkorange; }
+#send:disabled { opacity: .5; cursor: not-allowed; }
