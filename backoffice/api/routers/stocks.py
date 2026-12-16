@@ -18,7 +18,7 @@ router = APIRouter(
 
 
 @router.get("s")
-async def get_all_stocks(user_id: int = Depends(require_common_user)) -> list[StockResponse]:
+async def get_all_stocks() -> list[StockResponse]:
     with Session(engine) as session:
         query=select(
                 models.stock.id,
@@ -37,7 +37,7 @@ async def get_all_stocks(user_id: int = Depends(require_common_user)) -> list[St
 
 
 @router.get("s/branch/{branch_id}")
-async def get_all_branch_stocks(branch_id: int, user_id: int = Depends(require_common_user)) -> list[StockResponse]:
+async def get_all_branch_stocks(branch_id: int) -> list[StockResponse]:
     with Session(engine) as session:
         query=select(
             models.stock.id,
@@ -56,7 +56,7 @@ async def get_all_branch_stocks(branch_id: int, user_id: int = Depends(require_c
 
 
 @router.get("/{stock_id}")
-async def get_single_stock(stock_id: int, user_id: int = Depends(require_common_user)) -> StockResponse:
+async def get_single_stock(stock_id: int) -> StockResponse:
     with Session(engine) as session:
         query=select(
             models.stock.id,

@@ -15,7 +15,7 @@ router = APIRouter(
 
 
 @router.get("s")
-def get_all_roles(admin_id: int = Depends(require_admin)) -> list[RoleResponse]:
+def get_all_roles() -> list[RoleResponse]:
     with Session(engine) as session:
         query = select(
             models.role.id,
@@ -29,7 +29,7 @@ def get_all_roles(admin_id: int = Depends(require_admin)) -> list[RoleResponse]:
     return [RoleResponse(**role) for role in roles]
 
 @router.get("/{role_id}")
-def get_single_role(role_id: int, admin_id: int = Depends(require_admin)):
+def get_single_role(role_id: int) -> RoleResponse:
     with Session(engine) as session:
         query = select(
             models.role.id,

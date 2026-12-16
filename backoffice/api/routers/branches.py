@@ -15,7 +15,7 @@ router = APIRouter(
 
 
 @router.get("es")
-def get_all_branches(user_id: int = Depends(get_current_user)) -> list[BranchResponse]:
+def get_all_branches() -> list[BranchResponse]:
     with Session(engine) as session:
         query = select(
             models.branch.id,
@@ -30,7 +30,7 @@ def get_all_branches(user_id: int = Depends(get_current_user)) -> list[BranchRes
 
 
 @router.get("/{branch_id}")
-def get_single_branch(branch_id: int, user_id: int = Depends(get_current_user)) -> BranchResponse:
+def get_single_branch(branch_id: int) -> BranchResponse:
     with Session(engine) as session:
         query = select(
             models.branch.id,

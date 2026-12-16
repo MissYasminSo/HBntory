@@ -16,7 +16,7 @@ router = APIRouter(
 
 
 @router.get("s")
-async def get_all_users(user_id: int = Depends(require_admin)) -> list[UserResponse]:
+async def get_all_users() -> list[UserResponse]:
     with Session(engine) as session:
         query=select(
             models.user.id,
@@ -126,7 +126,7 @@ def update_user(user_id: int, user_info: UserUpdate, admin_id: int = Depends(req
 
 
 @router.get("/{user_id}")
-def get_single_user(user_id: int, admin_id: int = Depends(require_admin)) -> UserResponse:
+def get_single_user(user_id: int) -> UserResponse:
     with Session(engine) as session:
         query = select(
             models.user.id,
