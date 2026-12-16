@@ -18,7 +18,7 @@
     <div id="products-section">
       <header>
         <p id="branch-name">Admin Branch</p>
-        <p>Admin (0)</p>
+        <p>Admin (1)</p>
       </header>
       <div id="table-wrapper">
         <table id="product-table">
@@ -35,6 +35,36 @@
           </tbody>
         </table>
       </div>
+      <section id="user-details" hidden>
+        <h1 id="user-heading-name">User Name</h1>
+        <h2 id="user-heading-id">User ID</h2>
+        <p>Update User Information:</p>
+        <form id="user-update-form">
+          <div id="labels-wrapper">
+            <label>
+              Username: 
+              <input id="username-input" name="new-username" type="text"/>
+            </label>
+            <label>
+              Password:
+              <input id="password-input" name="new-password" placeholder="Leave unchanged" type="password"/>
+            </label>
+            <label>
+              Assigned Branch:
+              <select id="branch-input" name="new-branch">
+                <option id="unchange-branch" value="" selected>-- Leave Unchanged --</option>
+                <option value="1">1: Springvale</option>
+                <option value="2">2: Moonie Ponds</option>
+                <option value="3">3: Carlton</option>
+              </select>
+            </label>
+          </div>
+          <div id="confirm-buttons-wrapper">
+            <button id="cancel-button" class="buttons" type="button">Cancel</button>
+            <button id="confirm-button" class="buttons" type="submit">Confirm</button>
+          </div>
+        </form>
+      </section>
       <footer>
         <p>©2026 HBntory</p>
         <p>Developed by <a href="https://github.com/MissYasminSo/HBntory" target="_blank">Github</a></p>

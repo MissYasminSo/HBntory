@@ -10,11 +10,28 @@ const GET_ALL_PRODUCTS = "/api/v1/products?limit=39";
 
 // Requires parameters
 const GET_SINGLE_USER = "/user";
+const UPDATE_USER = "/user";
 const GET_SINGLE_BRANCH = "/branch";
 const GET_SINGLE_STOCK = "/stock";
 const GET_ALL_BRANCH_STOCKS = "/stocks/branch";
 
+// Document elements
+const userDetailsPage = document.getElementById('user-details');
+const userUpdateForm = document.getElementById('user-update-form');
+const userHeadingName = document.getElementById('user-heading-name');
+const userHeadingID = document.getElementById('user-heading-id');
+const usernameInput = document.getElementById('username-input');
+const passwordInput = document.getElementById('password-input');
+const cancelButton = document.getElementById('cancel-button');
+
 // Functions
+
+function displayUserDetails(userIdElement, userNameElement) {
+  usernameInput.value = userNameElement.innerHTML;
+  userDetailsPage.hidden = false;
+  userHeadingName.innerHTML = userNameElement.innerHTML;
+  userHeadingID.innerHTML = userIdElement.innerHTML;
+}
 
 function populateTableRow(row, id, name, branch_id) {
 
@@ -32,13 +49,20 @@ function populateTableRow(row, id, name, branch_id) {
 
   const rowEdit = document.createElement('td');
   row.appendChild(rowEdit);
-  const button = document.createElement('button');
+  const editButton = document.createElement('button');
 
-  button.innerHTML = 'Edit';
-  rowEdit.appendChild(button);
+  editButton.innerHTML = 'Edit';
+  rowEdit.appendChild(editButton);
+  editButton.onclick = function() {
+    displayUserDetails(rowId, rowName);
+  };
 
-  const rowPlaceholder = document.createElement('td');
-  row.appendChild(rowPlaceholder);
+  const rowDelete = document.createElement('td');
+  row.appendChild(rowDelete);
+  const deleteButton = document.createElement('button');
+
+  deleteButton.innerHTML = 'Delete';
+  rowDelete.appendChild(deleteButton);
   
   return row;
 }
@@ -67,6 +91,65 @@ async function retrieveUsers() {
     i++;
   }
 }
+
+async function updateUserDetails(event) {
+  event.preventDefault();
+  const userID = Number(userHeadingID.innerHTML);
+
+  const userInfoResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_SINGLE_USER}/${userID}`);
+  const userInfo = await userInfoResponse.json();
+  console.log("User's Branch:");
+  console.log(userInfo);
+  console.log(userInfo[0]['branch_id']);
+
+  const updateData = new FormData(userUpdateForm);
+  console.log(updateData);
+  let updateQuantity = Number(updateData.get('update-quantity'));
+  let newUsername;
+  let newPassword = updateData.get('new-password');
+  let newBranch;
+  
+  if (updateData.get('new-username') === "") {
+    newUsername = userInfo[0]['username'];
+  } else {
+    newUsername = updateData.get('new-username');
+  }
+  
+  if (updateData.get('new-branch') === "") {
+    newBranch = userInfo[0]['branch_id'];
+  } else {
+    newBranch = updateData.get('new-branch');
+  }
+  
+  const requestBody = JSON.stringify({
+    'username': newUsername,
+    'role': 1,
+    'branch_id': newBranch,
+    'password': 'newpassword'
+  });
+
+  console.log("Request Body:");
+  console.log(requestBody);
+
+  await fetch(`${DATABASE_API_BASE_URL}${UPDATE_USER}/${userID}`, {
+  method: "PUT",
+  headers: {
+    "accept": "*/*",
+    "Content-Type": "application/json"
+  },
+  body: requestBody,
+  });
+
+  window.location.reload();
+}
+
+// DOM events
+
+cancelButton.onclick = function() {
+  userDetailsPage.hidden = true;
+}
+
+userUpdateForm.addEventListener('submit', updateUserDetails);
 
 // Main Code
 
