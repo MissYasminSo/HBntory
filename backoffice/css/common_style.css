@@ -104,6 +104,17 @@ th, td {
     z-index: 1;
 }
 
+.edit-buttons {
+    border-radius: 5px;
+    padding: 5px;
+    border: 0;
+    background-color: orange;
+}
+
+.edit-buttons:hover {
+    background-color: rgb(215, 140, 0);
+}
+
 #product-details {
     text-align: center;
     position: absolute;
