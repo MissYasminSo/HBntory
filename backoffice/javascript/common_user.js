@@ -2,19 +2,41 @@
 const DATABASE_API_BASE_URL = "http://127.0.0.1:8000";
 const HBNTORY_API_BASE_URL = "http://localhost:5001";
 
-// No parameters required
+// API paths - No parameters required
 const GET_ALL_BRANCHES = "/branches";
 const GET_ALL_USERS = "/users";
 const GET_ALL_STOCKS = "/stocks";
 const GET_ALL_PRODUCTS = "/api/v1/products?limit=39";
 
-// Requires parameters
+// API paths - Requires parameters
 const GET_SINGLE_USER = "/user";
 const GET_SINGLE_BRANCH = "/branch";
 const GET_SINGLE_STOCK = "/stock";
 const GET_ALL_BRANCH_STOCKS = "/stocks/branch";
+const UPDATE_STOCK = "/stock";
+
+// Document elements
+const urlParams = new URLSearchParams(window.location.search);
+const userIdParam = urlParams.get('id');
+
+
+const productUpdateForm = document.getElementById('product-update-form');
+const productDetailsPage = document.getElementById('product-details');
+const productHeadingName = document.getElementById('product-heading-name');
+const productHeadingID = document.getElementById('product-heading-id');
+const stockInput = document.getElementById('stock-input');
+const addStockButton = document.getElementById('add-stock');
+const subtractStockButton = document.getElementById('subtract-stock');
+const cancelButton = document.getElementById('cancel-button');
 
 // Functions
+
+function displayProductDetails(productIdElement, productNameElement) {
+  stockInput.value = 0;
+  productDetailsPage.hidden = false;
+  productHeadingName.innerHTML = productNameElement.innerHTML;
+  productHeadingID.innerHTML = productIdElement.innerHTML;
+}
 
 function populateTableRow(row, id, name, quantity) {
 
@@ -34,8 +56,12 @@ function populateTableRow(row, id, name, quantity) {
   row.appendChild(rowEdit);
   const button = document.createElement('button');
 
+  button.classList.add('edit-buttons');
   button.innerHTML = 'Edit';
   rowEdit.appendChild(button);
+  button.onclick = function() {
+    displayProductDetails(rowId, rowName);
+  };
 
   const rowPlaceholder = document.createElement('td');
   row.appendChild(rowPlaceholder);
@@ -111,6 +137,7 @@ async function displayBranchStock(userID) {
   let add_coloured = true;
   console.log('Branch Stock Data:');
   console.log(branchStockData);
+  const sortedBranchStockData = branchStockData.sort((a, b) => a['product_id'] - b['product_id']);
   for (let stock of branchStockData) {
     let tableRow = document.createElement('tr');
     tableRow = populateTableRow(tableRow, stock['product_id'], productObjects[stock['product_id']], stock['quantity']);
@@ -122,10 +149,67 @@ async function displayBranchStock(userID) {
   }
 }
 
-// Main Code
+async function updateProductQuantity(event) {
+  event.preventDefault();
 
-const urlParams = new URLSearchParams(window.location.search);
-const userIdParam = urlParams.get('id');
+  const updateData = new FormData(productUpdateForm);
+  let updateQuantity = Number(updateData.get('update-quantity'));
+
+  // Retrieve user's branch ID
+  const getSingleUserResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_SINGLE_USER}/${userIdParam}`);
+  const userData = await getSingleUserResponse.json();
+
+  const branchID = userData[0]['branch_id'];
+
+  // Retrieve the branch's current stock details
+  const getBranchStockResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_ALL_BRANCH_STOCKS}/${branchID}`);
+  const branchStockData = await getBranchStockResponse.json();
+  let currentStock;
+
+  for (let stockInfo of branchStockData) {
+    if (stockInfo['product_id'] === Number(productHeadingID.innerHTML)){
+      console.log("Stock to update");
+      console.log(stockInfo);
+      currentStock = stockInfo;
+      break;
+    }
+  }
+
+  updateQuantity = currentStock['quantity'] + updateQuantity;
+  console.log("New Stock Quantity");
+  console.log(updateQuantity);
+
+  const requestBody = JSON.stringify({ 'quantity': Number(updateQuantity) });
+
+  await fetch(`${DATABASE_API_BASE_URL}${UPDATE_STOCK}/${currentStock['id']}`, {
+  method: "PUT",
+  headers: {
+    "accept": "*/*",
+    "Content-Type": "application/json"
+  },
+  body: requestBody,
+  });
+
+  window.location.reload();
+}
+
+// DOM Events
+
+addStockButton.onclick = function() {
+  stockInput.value = Number(stockInput.value) + 1;
+}
+
+subtractStockButton.onclick = function() {
+  stockInput.value = Number(stockInput.value) - 1;
+}
+
+cancelButton.onclick = function() {
+  productDetailsPage.hidden = true;
+}
+
+productUpdateForm.addEventListener('submit', updateProductQuantity);
+
+// Main Code
 
 displayUserBranch(userIdParam);
 displayUserName(userIdParam);
