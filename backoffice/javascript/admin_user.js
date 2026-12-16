@@ -4,17 +4,72 @@ const HBNTORY_API_BASE_URL = "http://localhost:5001";
 
 // No parameters required
 const GET_ALL_BRANCHES = "/branches";
+const CREATE_USER = "/user";
 const GET_ALL_USERS = "/users";
 const GET_ALL_STOCKS = "/stocks";
 const GET_ALL_PRODUCTS = "/api/v1/products?limit=39";
 
 // Requires parameters
 const GET_SINGLE_USER = "/user";
+const UPDATE_USER = "/user";
 const GET_SINGLE_BRANCH = "/branch";
 const GET_SINGLE_STOCK = "/stock";
 const GET_ALL_BRANCH_STOCKS = "/stocks/branch";
+const DELETE_USER = "/user";
+
+// Document elements
+const addUserButton = document.getElementById('add-user-button');
+
+const userDetailsPage = document.getElementById('user-details');
+const userUpdateForm = document.getElementById('user-update-form');
+const userHeadingName = document.getElementById('user-heading-name');
+const userHeadingID = document.getElementById('user-heading-id');
+const usernameInput = document.getElementById('updated-username');
+const passwordInput = document.getElementById('updated-password');
+const branchInput = document.getElementById('updated-branch');
+const cancelButton = document.getElementById('cancel-button');
+
+const newUserDetailsPage = document.getElementById('new-user-details');
+const newUserForm = document.getElementById('new-user-form');
+const newBranchInput = document.getElementById('new-branch');
+const newCancelButton = document.getElementById('new-cancel-button');
 
 // Functions
+
+function displayUserDetails(userIdElement, userNameElement) {
+  usernameInput.value = userNameElement.innerHTML;
+  userDetailsPage.hidden = false;
+  userHeadingName.innerHTML = userNameElement.innerHTML;
+  userHeadingID.innerHTML = userIdElement.innerHTML;
+}
+
+async function deleteUser(userId, userName) {
+  console.log(userId);
+  if (confirm(`Are you sure you want to delete ${userName} (${userId})?`)) {
+    await fetch(`${DATABASE_API_BASE_URL}${DELETE_USER}/${userId}`, {
+      method: 'DELETE',
+      headers: {
+        'accept': '*/*'
+      }
+    });
+    window.location.reload();
+  }
+}
+
+async function addBranchOptions(selectElement) {
+  const getBranchesResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_ALL_BRANCHES}`);
+  const branchesData = await getBranchesResponse.json();
+  const commonBranchesData = branchesData.slice(1);
+
+  console.log(commonBranchesData);
+  
+  for (let branch of commonBranchesData) {
+    let optionElement = document.createElement('option');
+    optionElement.value = branch['id'];
+    optionElement.innerHTML = `${branch['id']}: ${branch['name']}`
+    selectElement.appendChild(optionElement);
+  }
+}
 
 function populateTableRow(row, id, name, branch_id) {
 
@@ -32,13 +87,24 @@ function populateTableRow(row, id, name, branch_id) {
 
   const rowEdit = document.createElement('td');
   row.appendChild(rowEdit);
-  const button = document.createElement('button');
+  const editButton = document.createElement('button');
 
-  button.innerHTML = 'Edit';
-  rowEdit.appendChild(button);
+  editButton.innerHTML = 'Edit';
+  rowEdit.appendChild(editButton);
+  editButton.onclick = function() {
+    addBranchOptions(branchInput);
+    displayUserDetails(rowId, rowName);
+  };
 
-  const rowPlaceholder = document.createElement('td');
-  row.appendChild(rowPlaceholder);
+  const rowDelete = document.createElement('td');
+  row.appendChild(rowDelete);
+  const deleteButton = document.createElement('button');
+
+  deleteButton.innerHTML = 'Delete';
+  rowDelete.appendChild(deleteButton);
+  deleteButton.onclick = function() {
+    deleteUser(id, name);
+  };
   
   return row;
 }
@@ -51,11 +117,12 @@ async function retrieveUsers() {
   console.log(usersData.slice(1));
 
   const commonUsers = usersData.slice(1);
+  const sortedCommonUsers = commonUsers.sort((a, b) => a['id'] - b['id']);
 
   const tableBody = document.querySelector('tbody');
 
   i = 0;
-  for (let user of commonUsers) {
+  for (let user of sortedCommonUsers) {
     let tableRow = document.createElement('tr');
     tableRow = populateTableRow(tableRow, user['id'], user['username'], user['branch_id']);
     if (i % 2 === 0) {
@@ -67,6 +134,106 @@ async function retrieveUsers() {
     i++;
   }
 }
+
+
+async function updateUserDetails(event) {
+  event.preventDefault();
+  const userID = Number(userHeadingID.innerHTML);
+
+  const userInfoResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_SINGLE_USER}/${userID}`);
+  const userInfo = await userInfoResponse.json();
+  console.log("User's Branch:");
+  console.log(userInfo);
+  console.log(userInfo[0]['branch_id']);
+
+  const updateData = new FormData(userUpdateForm);
+  console.log(updateData);
+  let updateQuantity = Number(updateData.get('update-quantity'));
+  let updatedUsername;
+  let updatedPassword = updateData.get('updated-password');
+  let updatedBranch;
+  
+  if (updateData.get('updated-username') === "") {
+    updatedUsername = userInfo[0]['username'];
+  } else {
+    updatedUsername = updateData.get('updated-username');
+  }
+  
+  if (updateData.get('updated-branch') === "") {
+    updatedBranch = userInfo[0]['branch_id'];
+  } else {
+    updatedBranch = updateData.get('updated-branch');
+  }
+  
+  const requestBody = JSON.stringify({
+    'username': updatedUsername,
+    'role': 2,
+    'branch_id': updatedBranch,
+    'password': 'newpassword'
+  });
+
+  console.log("Request Body:");
+  console.log(requestBody);
+
+  await fetch(`${DATABASE_API_BASE_URL}${UPDATE_USER}/${userID}`, {
+  method: "PUT",
+  headers: {
+    "accept": "*/*",
+    "Content-Type": "application/json"
+  },
+  body: requestBody,
+  });
+
+  window.location.reload();
+}
+
+async function addNewUser(event) {
+  event.preventDefault();
+
+  const newUserData = new FormData(newUserForm);
+  console.log(newUserData);
+
+  const newUsername = newUserData.get('new-username');
+  const newPassword = newUserData.get('new-password');
+  const newBranch = newUserData.get('new-branch');
+
+  requestBody = JSON.stringify({
+    'username': newUsername,
+    'password': newPassword,
+    'branch_id': newBranch,
+    'role_id': 2
+  })
+
+  await fetch(`${DATABASE_API_BASE_URL}${CREATE_USER}`, {
+  method: "POST",
+  headers: {
+    "accept": "*/*",
+    "Content-Type": "application/json"
+  },
+  body: requestBody,
+  });
+
+  window.location.reload();
+}
+
+// DOM events
+
+cancelButton.onclick = function() {
+  userDetailsPage.hidden = true;
+}
+
+addUserButton.onclick = function() {
+  newUserDetailsPage.hidden = false;
+  addBranchOptions(newBranchInput);
+}
+
+newCancelButton.onclick = function() {
+  newUserDetailsPage.hidden = true;
+}
+
+userUpdateForm.addEventListener('submit', updateUserDetails);
+
+newUserForm.addEventListener('submit', addNewUser);
 
 // Main Code
 
