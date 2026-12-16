@@ -106,9 +106,6 @@ def get_me(user_id: int = Depends(get_current_user)) -> AuthUserResponse:
         account = session.execute(query).mappings().one_or_none()
 
         if account is None:
-            raise HTTPException(
-                status_code=401,
-                detail="User not found or inactive"
-            )
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or inactive")
 
         return AuthUserResponse(**account)
