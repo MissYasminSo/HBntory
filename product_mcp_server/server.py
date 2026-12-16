@@ -57,7 +57,7 @@ def get_product_id(id: int):
                 "id": product["id"],
                 "sku": product["sku"],
                 "name": product["name"],
-                "Price": product["unit_price"]
+                "Price $": product["unit_price"]
             }
 
 
@@ -130,7 +130,7 @@ def get_product_name(name: str):
     "the" or "please". Do not correct spelling or guess a different name.
 
     Output (JSON):
-    - "products" is a list of {product_id, name, price}. It may contain more
+    - "products" is a list of {id, name, price}. It may contain more
     than one match.
     - If there is one match, give its name and price exactly as returned.
     - If there are several matches, list each name and price, or ask which one

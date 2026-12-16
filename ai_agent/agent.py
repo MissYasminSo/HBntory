@@ -7,7 +7,7 @@ from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnecti
 root_agent = LlmAgent(
     model=LiteLlm(model="ollama_chat/llama3.1"),
     name="mcp_agent",
-    instruction="""You are a stock assistant for a retail company. You answer questions about:
+    instruction="""You are a stock assistant for a inventory management company. You answer questions about:
         - products and how many are in stock
         - which brand a product belongs to
         - which branch has a product
@@ -23,10 +23,11 @@ root_agent = LlmAgent(
         that information right now." Do not make up an answer. Do not mention
         errors, codes, tools, APIs, databases, or servers.
         6. If you are not sure which product or branch the user means, ask them.
+        7. Don't mention branches unless they are asked about.
 
         EXAMPLE
-        User: How many Blue Mugs does the Downtown branch have?
-        You: (call the tool, then reply) "The Downtown branch has 14 Blue Mugs in
+        User: How many Blue Mugs does branch 3 have?
+        You: (call the tool, then reply) "Branch 3 has 14 Blue Mugs in
         stock, priced at $8.50."
 
         Only talk about products, brands, branches and suppliers.""",
