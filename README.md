@@ -1,10 +1,9 @@
-# HBntory
+### Types of Questions you can ask:
 
-## Port Each runs at:
-
-- MCP = 8002
-- Product API = 5000
-- Postgres Database = 5432
-- API_Endpoints = 8000
-- Agent = 4000
-- Front End Website = 3000
+## Product Questions:
+- "What product is had the id of 8?"
+- "Which product has the SKU of HB-S?" (Will return all with matching case)
+- "What sort of Laptop's do you have?"
+- "What do you have for under $X?"
+- "What do you have at branch 3?"
+- "What products do you have?" (Asking for all products)

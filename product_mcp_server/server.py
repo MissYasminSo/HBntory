@@ -197,7 +197,7 @@ def get_product_max_price(max_price: float):
         return {"error": "max_price must be a number"}
 
     try:
-        response = requests.get(f"{PRODUCT_URL}/api/v1/products", timeout=10, params={"limit": product_count})
+        response = requests.get(f"{PRODUCT_URL}/api/v1/products", params={"limit": product_count})
         response.raise_for_status()
         data = response.json()
     except requests.exceptions.HTTPError:
