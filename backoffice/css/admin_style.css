@@ -47,9 +47,14 @@ header {
     padding: 0 20px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
     background-color: lightskyblue;
     border-top-left-radius: 15px;
     border-top-right-radius: 15px;
+}
+
+#logout-button {
+    height: 2rem;
 }
 
 #table-wrapper {

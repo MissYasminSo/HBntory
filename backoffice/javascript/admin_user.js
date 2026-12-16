@@ -1,3 +1,6 @@
+// HTML Pages
+const HOMEPAGE = "login.html"
+
 // BASE API
 const DATABASE_API_BASE_URL = "http://127.0.0.1:8000";
 const HBNTORY_API_BASE_URL = "http://localhost:5001";
@@ -8,6 +11,8 @@ const CREATE_USER = "/user";
 const GET_ALL_USERS = "/users";
 const GET_ALL_STOCKS = "/stocks";
 const GET_ALL_PRODUCTS = "/api/v1/products?limit=39";
+const GET_ME = "/auth/me";
+const LOGOUT_ALL = "/auth/logout-all";
 
 // Requires parameters
 const GET_SINGLE_USER = "/user";
@@ -17,7 +22,13 @@ const GET_SINGLE_STOCK = "/stock";
 const GET_ALL_BRANCH_STOCKS = "/stocks/branch";
 const DELETE_USER = "/user";
 
+// Status codes
+const OK = 200;
+const UNAUTHORIZED = 401;
+
 // Document elements
+const logoutButton = document.getElementById('logout-button');
+
 const addUserButton = document.getElementById('add-user-button');
 
 const userDetailsPage = document.getElementById('user-details');
@@ -36,6 +47,37 @@ const newCancelButton = document.getElementById('new-cancel-button');
 
 // Functions
 
+async function checkLogin() {
+  const getMeResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_ME}`, {
+    credentials: 'include'
+  });
+  const getMeData = await getMeResponse.json();
+  console.log(getMeData);
+
+  if (getMeData['role_id'] !== 1) {
+    alert('401: Unauthorised');
+    window.location.href = HOMEPAGE;
+  }
+
+}
+
+async function logout() {
+  const logoutResponse = await fetch(`${DATABASE_API_BASE_URL}${LOGOUT_ALL}`, {
+    method: 'POST',
+    credentials: 'include'
+  })
+
+  const statusCode = logoutResponse.status;
+  console.log(logoutResponse.status);
+
+  if (statusCode === OK) {
+    window.location.href = HOMEPAGE;
+  } else {
+    alert("Unknown Error: Unable to logout");
+  }
+
+}
+
 function displayUserDetails(userIdElement, userNameElement) {
   usernameInput.value = userNameElement.innerHTML;
   userDetailsPage.hidden = false;
@@ -48,6 +90,7 @@ async function deleteUser(userId, userName) {
   if (confirm(`Are you sure you want to delete ${userName} (${userId})?`)) {
     await fetch(`${DATABASE_API_BASE_URL}${DELETE_USER}/${userId}`, {
       method: 'DELETE',
+      credentials: 'include',
       headers: {
         'accept': '*/*'
       }
@@ -144,23 +187,22 @@ async function updateUserDetails(event) {
   const userInfo = await userInfoResponse.json();
   console.log("User's Branch:");
   console.log(userInfo);
-  console.log(userInfo[0]['branch_id']);
+  console.log(userInfo['branch_id']);
 
   const updateData = new FormData(userUpdateForm);
   console.log(updateData);
-  let updateQuantity = Number(updateData.get('update-quantity'));
   let updatedUsername;
   let updatedPassword = updateData.get('updated-password');
   let updatedBranch;
   
   if (updateData.get('updated-username') === "") {
-    updatedUsername = userInfo[0]['username'];
+    updatedUsername = userInfo['username'];
   } else {
     updatedUsername = updateData.get('updated-username');
   }
   
   if (updateData.get('updated-branch') === "") {
-    updatedBranch = userInfo[0]['branch_id'];
+    updatedBranch = userInfo['branch_id'];
   } else {
     updatedBranch = updateData.get('updated-branch');
   }
@@ -169,7 +211,7 @@ async function updateUserDetails(event) {
     'username': updatedUsername,
     'role': 2,
     'branch_id': updatedBranch,
-    'password': 'newpassword'
+    'password': updatedPassword
   });
 
   console.log("Request Body:");
@@ -177,6 +219,7 @@ async function updateUserDetails(event) {
 
   await fetch(`${DATABASE_API_BASE_URL}${UPDATE_USER}/${userID}`, {
   method: "PUT",
+  credentials: 'include',
   headers: {
     "accept": "*/*",
     "Content-Type": "application/json"
@@ -206,6 +249,7 @@ async function addNewUser(event) {
 
   await fetch(`${DATABASE_API_BASE_URL}${CREATE_USER}`, {
   method: "POST",
+  credentials: 'include',
   headers: {
     "accept": "*/*",
     "Content-Type": "application/json"
@@ -217,6 +261,10 @@ async function addNewUser(event) {
 }
 
 // DOM events
+
+logoutButton.onclick = function() {
+  logout();
+}
 
 cancelButton.onclick = function() {
   userDetailsPage.hidden = true;
@@ -238,3 +286,4 @@ newUserForm.addEventListener('submit', addNewUser);
 // Main Code
 
 retrieveUsers();
+checkLogin();

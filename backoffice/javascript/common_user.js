@@ -1,3 +1,6 @@
+//HTML Pages
+HOMEPAGE = 'login.html';
+
 // BASE API
 const DATABASE_API_BASE_URL = "http://127.0.0.1:8000";
 const HBNTORY_API_BASE_URL = "http://localhost:5001";
@@ -7,6 +10,8 @@ const GET_ALL_BRANCHES = "/branches";
 const GET_ALL_USERS = "/users";
 const GET_ALL_STOCKS = "/stocks";
 const GET_ALL_PRODUCTS = "/api/v1/products?limit=39";
+const GET_ME = "/auth/me";
+const LOGOUT_ALL = "/auth/logout-all";
 
 // API paths - Requires parameters
 const GET_SINGLE_USER = "/user";
@@ -15,10 +20,11 @@ const GET_SINGLE_STOCK = "/stock";
 const GET_ALL_BRANCH_STOCKS = "/stocks/branch";
 const UPDATE_STOCK = "/stock";
 
-// Document elements
-const urlParams = new URLSearchParams(window.location.search);
-const userIdParam = urlParams.get('id');
+// Status codes
+const OK = 200;
 
+// Document elements
+const logoutButton = document.getElementById('logout-button');
 
 const productUpdateForm = document.getElementById('product-update-form');
 const productDetailsPage = document.getElementById('product-details');
@@ -30,6 +36,38 @@ const subtractStockButton = document.getElementById('subtract-stock');
 const cancelButton = document.getElementById('cancel-button');
 
 // Functions
+
+async function checkLogin() {
+  const getMeResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_ME}`, {
+    credentials: 'include'
+  });
+
+  if (getMeResponse.status !== OK) {
+    alert("401: Unauthorised");
+    window.location.href = HOMEPAGE;
+  }
+
+  const getMeData = await getMeResponse.json();
+  console.log(getMeData);
+  return getMeData;
+}
+
+async function logout() {
+  const logoutResponse = await fetch(`${DATABASE_API_BASE_URL}${LOGOUT_ALL}`, {
+    method: 'POST',
+    credentials: 'include'
+  })
+
+  const statusCode = logoutResponse.status;
+  console.log(logoutResponse.status);
+
+  if (statusCode === OK) {
+    window.location.href = HOMEPAGE;
+  } else {
+    alert("Unknown Error: Unable to logout");
+  }
+
+}
 
 function displayProductDetails(productIdElement, productNameElement) {
   stockInput.value = 0;
@@ -80,12 +118,12 @@ async function displayUserBranch(userID) {
   const getSingleUserResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_SINGLE_USER}/${userID}`);
   const userData = await getSingleUserResponse.json();
 
-  const branchID = userData[0]['branch_id'];
+  const branchID = userData['branch_id'];
 
   const getSingleBranchResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_SINGLE_BRANCH}/${branchID}`);
   const branchData = await getSingleBranchResponse.json();
   
-  let branchName = branchData[0]['branch']['name'];
+  let branchName = branchData['name'];
   branchName = branchName.split(" ");
   for (let i = 0; i < branchName.length; i++) {
     branchName[i] = branchName[i].charAt(0).toUpperCase() + branchName[i].slice(1);
@@ -105,7 +143,7 @@ async function displayUserName(userID) {
 
   console.log(userData);
 
-  const username = userData[0]['username'];
+  const username = userData['username'];
   console.log(username);
 
   usernameElement = document.getElementById('username');
@@ -117,7 +155,7 @@ async function displayBranchStock(userID) {
   const getSingleUserResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_SINGLE_USER}/${userID}`);
   const userData = await getSingleUserResponse.json();
 
-  const branchID = userData[0]['branch_id'];
+  const branchID = userData['branch_id'];
 
   // Retrieve the branch's current stock details
   const getBranchStockResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_ALL_BRANCH_STOCKS}/${branchID}`);
@@ -155,11 +193,9 @@ async function updateProductQuantity(event) {
   const updateData = new FormData(productUpdateForm);
   let updateQuantity = Number(updateData.get('update-quantity'));
 
-  // Retrieve user's branch ID
-  const getSingleUserResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_SINGLE_USER}/${userIdParam}`);
-  const userData = await getSingleUserResponse.json();
+  const userData = await checkLogin();
 
-  const branchID = userData[0]['branch_id'];
+  const branchID = userData['branch_id'];
 
   // Retrieve the branch's current stock details
   const getBranchStockResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_ALL_BRANCH_STOCKS}/${branchID}`);
@@ -183,6 +219,7 @@ async function updateProductQuantity(event) {
 
   await fetch(`${DATABASE_API_BASE_URL}${UPDATE_STOCK}/${currentStock['id']}`, {
   method: "PUT",
+  credentials: 'include',
   headers: {
     "accept": "*/*",
     "Content-Type": "application/json"
@@ -193,7 +230,22 @@ async function updateProductQuantity(event) {
   window.location.reload();
 }
 
+async function displayPageInfo() {
+  const userData = await checkLogin();
+  console.log("USER DATA");
+  console.log(userData);
+  console.log("---------------");
+
+  displayUserBranch(userData['id']);
+  displayUserName(userData['id']);
+  displayBranchStock(userData['id']);
+}
+
 // DOM Events
+
+logoutButton.onclick = function() {
+  logout();
+}
 
 addStockButton.onclick = function() {
   stockInput.value = Number(stockInput.value) + 1;
@@ -211,6 +263,5 @@ productUpdateForm.addEventListener('submit', updateProductQuantity);
 
 // Main Code
 
-displayUserBranch(userIdParam);
-displayUserName(userIdParam);
-displayBranchStock(userIdParam);
+displayPageInfo();
+checkLogin();
