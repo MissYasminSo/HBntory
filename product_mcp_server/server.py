@@ -57,7 +57,7 @@ def get_product_id(id: int):
                 "id": product["id"],
                 "sku": product["sku"],
                 "name": product["name"],
-                "Price": product["unit_price"]
+                "Price $": product["unit_price"]
             }
 
 
@@ -130,7 +130,7 @@ def get_product_name(name: str):
     "the" or "please". Do not correct spelling or guess a different name.
 
     Output (JSON):
-    - "products" is a list of {product_id, name, price}. It may contain more
+    - "products" is a list of {id, name, price}. It may contain more
     than one match.
     - If there is one match, give its name and price exactly as returned.
     - If there are several matches, list each name and price, or ask which one
@@ -147,33 +147,31 @@ def get_product_name(name: str):
     try:
         response = requests.get(
             f"{PRODUCT_URL}/api/v1/products/search",
-            params={"q": name, "limit": product_count},
+            params={"q": query, "limit": product_count},
+            timeout=10,
         )
         response.raise_for_status()
         data = response.json()
     except requests.exceptions.HTTPError:
         return {"error": f"API Error {response.status_code}"}
+    except requests.exceptions.RequestException:
+        return {"error": "Could not reach product service"}
     except ValueError:
         return {"error": "API returned invalid JSON"}
 
     if isinstance(data, dict):
-        data = data.get("results", [data])
+        data = data.get("results") or data.get("products") or []
+
     words = query.lower().split()
     matches = [
-    p for p in (data or [])
-    if all(w in str(p.get("name", "")).lower() for w in words)]
+        p for p in data
+        if all(w in str(p.get("name", "")).lower() for w in words)
+    ]
 
-    if not matches:
-        return {"error": "No Data Found", "matches": []}
-
-    return {
-        "count": len(data),
-        "matches": [formatter(p) for p in data],
-    }
-
+    return {"products": [formatter(p) for p in matches]}
 
 @mcp.tool
-def get_product_max_price(price: int):
+def get_product_max_price(max_price: float):
     """Find products priced at or below a maximum price.
 
     Use this when the user asks for products under, below, up to, or at most a
@@ -194,26 +192,45 @@ def get_product_max_price(price: int):
     - If the call fails, do not invent products. Tell the user you couldn't
     retrieve the list right now."""
     try:
-        response = requests.get(f"{PRODUCT_URL}/api/v1/products")
+        limit = float(max_price)
+    except (TypeError, ValueError):
+        return {"error": "max_price must be a number"}
+
+    try:
+        response = requests.get(f"{PRODUCT_URL}/api/v1/products", params={"limit": product_count})
+        response.raise_for_status()
         data = response.json()
     except requests.exceptions.HTTPError:
         return {"error": f"API Error {response.status_code}"}
+    except requests.exceptions.RequestException:
+        return {"error": "Could not reach product service"}
+    except ValueError:
+        return {"error": "API returned invalid JSON"}
 
     if isinstance(data, list):
-        products = data
+        items = data
     elif isinstance(data, dict):
-        products = data.get("products") or data.get("items") or data.get("data") or []
+        items = data.get("results") or []
     else:
-        return f"Unexpected API response: {str(data)[:200]}"
+        return {"error": "Unexpected API response"}
 
-    lines = [
-        f"Name: {p['name']}\nID: {p['id']}\nPrice: {p['unit_price']}"
-        for p in products
-        if isinstance(p, dict) and not p.get("discontinued")
-    ]
+    products = []
+    for p in items:
+        if not isinstance(p, dict) or p.get("discontinued"):
+            continue
+        try:
+            price = float(p.get("unit_price"))
+        except (TypeError, ValueError):
+            continue
+        if price <= limit:
+            products.append({
+                "product_id": p.get("id"),
+                "name": p.get("name"),
+                "price": price,
+            })
 
-    return "\n\n".join(lines) if lines else "No Products in price range"
-
+    products.sort(key=lambda x: x["price"])
+    return {"products": products}
 
 @mcp.tool
 def list_all_products():

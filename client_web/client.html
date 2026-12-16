@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat</title>
+<link rel="stylesheet" href="css/client_style.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Assistant</h1>
+    <button id="new" type="button">New chat</button>
+  </header>
+
+  <div id="log" aria-live="polite">
+    <div class="empty" id="empty">Ask a question to get started.</div>
+  </div>
+
+  <form id="form">
+    <textarea id="input" rows="1" placeholder="Type your question..." autofocus></textarea>
+    <button id="send" type="submit">Send</button>
+  </form>
+</div>
+
+<script src="javascript/client.js"></script>
+</body>
+</html>
