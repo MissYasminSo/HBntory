@@ -24,7 +24,7 @@ body {
     width: 100%;
 }
 
-#products-section {
+#users-section {
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -47,9 +47,14 @@ header {
     padding: 0 20px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
     background-color: lightskyblue;
     border-top-left-radius: 15px;
     border-top-right-radius: 15px;
+}
+
+#logout-button {
+    height: 2rem;
 }
 
 #table-wrapper {
@@ -93,6 +98,65 @@ th, td {
     top: 0;
     background: orange;
     z-index: 1;
+}
+
+.user-forms {
+    text-align: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-height: 350px;
+    min-width: 450px;
+    height: 25%;
+    width: 25%;
+    background-color: lightcyan;
+    border: 5px solid white;
+    border-radius: 15px;
+    box-shadow: 0px 0px 10px black;
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+}
+
+#confirm-buttons-wrapper {
+    margin-top: 1rem;
+}
+
+.buttons {
+    appearance: none;
+    border: 0;
+    border-radius: 5px;
+    height: 2rem;
+    width: 25%;
+}
+
+#cancel-button, #new-cancel-button {
+    background-color: orangered;
+    margin-right: 0.5rem;
+}
+
+#confirm-button, #new-confirm-button {
+    background-color: yellowgreen;
+    margin-left: 0.5rem;
+}
+
+#cancel-button:hover, #new-cancel-button:hover {
+    background-color: rgb(229, 61, 0);
+}
+
+#confirm-button:hover, #new-confirm-button:hover {
+    background-color: rgb(137, 184, 43);
+}
+
+#cancel-button:active, #new-cancel-button:active {
+    background-color: rgb(194, 52, 0);
+}
+
+#confirm-button:active, #new-confirm-button:active {
+    background-color: rgb(115, 155, 36);
 }
 
 footer {

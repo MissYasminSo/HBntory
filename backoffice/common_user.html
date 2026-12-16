@@ -7,6 +7,7 @@
     <meta name="description" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="css/common_style.css">
+    <link rel="icon" href="data:,">
   </head>
   <body>
     <div id="background">
@@ -18,6 +19,7 @@
       <header>
         <p id="branch-name"></p>
         <p id="username"></p>
+        <button id="logout-button" type="button">Logout</button>
       </header>
       <div id="table-wrapper">
         <table id="product-table">
@@ -34,6 +36,22 @@
           </tbody>
         </table>
       </div>
+      <section id="product-details" hidden>
+        <h1 id="product-heading-name">Product Name</h1>
+        <h2 id="product-heading-id">Product ID</h2>
+        <p>Add/Remove Stock:</p>
+        <form id="product-update-form">
+          <div class="stock-amount">
+            <button id="subtract-stock" class="stock-buttons" type="button">-</button>
+            <input id="stock-input" type="number" name="update-quantity" value="0"/>
+            <button id="add-stock" class="stock-buttons" type="button">+</button>
+          </div>
+          <div id="confirm-buttons-wrapper">
+            <button id="cancel-button" class="buttons" type="button">Cancel</button>
+            <button id="confirm-button" class="buttons" type="submit">Confirm</button>
+          </div>
+        </form>
+      </section>
       <footer>
         <p>©2026 HBntory</p>
         <p>Developed by <a href="https://github.com/MissYasminSo/HBntory" target="_blank">Github</a></p>
