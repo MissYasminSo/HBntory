@@ -22,6 +22,7 @@ const userHeadingName = document.getElementById('user-heading-name');
 const userHeadingID = document.getElementById('user-heading-id');
 const usernameInput = document.getElementById('username-input');
 const passwordInput = document.getElementById('password-input');
+const branchInput = document.getElementById('branch-input');
 const cancelButton = document.getElementById('cancel-button');
 
 // Functions
@@ -31,6 +32,21 @@ function displayUserDetails(userIdElement, userNameElement) {
   userDetailsPage.hidden = false;
   userHeadingName.innerHTML = userNameElement.innerHTML;
   userHeadingID.innerHTML = userIdElement.innerHTML;
+}
+
+async function addBranchOptions() {
+  const getBranchesResponse = await fetch(`${DATABASE_API_BASE_URL}${GET_ALL_BRANCHES}`);
+  const branchesData = await getBranchesResponse.json();
+  const commonBranchesData = branchesData.slice(1);
+
+  console.log(commonBranchesData);
+  
+  for (let branch of commonBranchesData) {
+    let optionElement = document.createElement('option');
+    optionElement.value = branch['id'];
+    optionElement.innerHTML = `${branch['id']}: ${branch['name']}`
+    branchInput.appendChild(optionElement);
+  }
 }
 
 function populateTableRow(row, id, name, branch_id) {
@@ -54,6 +70,7 @@ function populateTableRow(row, id, name, branch_id) {
   editButton.innerHTML = 'Edit';
   rowEdit.appendChild(editButton);
   editButton.onclick = function() {
+    addBranchOptions();
     displayUserDetails(rowId, rowName);
   };
 
@@ -75,11 +92,12 @@ async function retrieveUsers() {
   console.log(usersData.slice(1));
 
   const commonUsers = usersData.slice(1);
+  const sortedCommonUsers = commonUsers.sort((a, b) => a['id'] - b['id']);
 
   const tableBody = document.querySelector('tbody');
 
   i = 0;
-  for (let user of commonUsers) {
+  for (let user of sortedCommonUsers) {
     let tableRow = document.createElement('tr');
     tableRow = populateTableRow(tableRow, user['id'], user['username'], user['branch_id']);
     if (i % 2 === 0) {
@@ -91,6 +109,7 @@ async function retrieveUsers() {
     i++;
   }
 }
+
 
 async function updateUserDetails(event) {
   event.preventDefault();
