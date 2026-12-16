@@ -15,7 +15,7 @@
       <img class="background-image" src="assets/warehouse.png"/>
       <img class="background-image" src="assets/headset.png"/>
     </div>
-    <div id="products-section">
+    <div id="users-section">
       <header>
         <p id="branch-name">Admin Branch</p>
         <p>Admin (1)</p>
@@ -28,14 +28,14 @@
               <th>Name</th>
               <th>Branch ID</th>
               <th>Edit User</th>
-              <td><input type="search" placeholder="🔍 Search"/></td>
+              <td><button id="add-user-button" type="button">Add User</button></td>
             </tr>
           </thead>
           <tbody>
           </tbody>
         </table>
       </div>
-      <section id="user-details" hidden>
+      <section id="user-details" class="user-forms" hidden>
         <h1 id="user-heading-name">User Name</h1>
         <h2 id="user-heading-id">User ID</h2>
         <p>Update User Information:</p>
@@ -43,15 +43,15 @@
           <div id="labels-wrapper">
             <label>
               Username: 
-              <input id="username-input" name="new-username" type="text"/>
+              <input id="updated-username" name="updated-username" type="text"/>
             </label>
             <label>
               Password:
-              <input id="password-input" name="new-password" placeholder="Leave unchanged" type="password"/>
+              <input id="updated-password" name="updated-password" placeholder="Leave unchanged" type="password"/>
             </label>
             <label>
               Assigned Branch:
-              <select id="branch-input" name="new-branch">
+              <select id="updated-branch" name="updated-branch">
                 <option id="unchange-branch" value="" selected>-- Leave Unchanged --</option>
               </select>
             </label>
@@ -59,6 +59,31 @@
           <div id="confirm-buttons-wrapper">
             <button id="cancel-button" class="buttons" type="button">Cancel</button>
             <button id="confirm-button" class="buttons" type="submit">Confirm</button>
+          </div>
+        </form>
+      </section>
+      <section id="new-user-details" class="user-forms" hidden>
+        <h1>New User Information:</h1>
+        <form id="new-user-form">
+          <div id="labels-wrapper">
+            <label>
+              Username: 
+              <input id="new-username" name="new-username" required type="text"/>
+            </label>
+            <label>
+              Password:
+              <input id="new-password" name="new-password" required type="password"/>
+            </label>
+            <label>
+              Assigned Branch:
+              <select id="new-branch" name="new-branch">
+                <option id="unselected-branch" value="" selected disabled>-- Select Branch --</option>
+              </select>
+            </label>
+          </div>
+          <div id="confirm-buttons-wrapper">
+            <button id="new-cancel-button" class="buttons" type="button">Cancel</button>
+            <button id="new-confirm-button" class="buttons" type="submit">Confirm</button>
           </div>
         </form>
       </section>

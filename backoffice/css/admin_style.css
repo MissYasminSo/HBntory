@@ -24,7 +24,7 @@ body {
     width: 100%;
 }
 
-#products-section {
+#users-section {
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -95,7 +95,7 @@ th, td {
     z-index: 1;
 }
 
-#user-details {
+.user-forms {
     text-align: center;
     position: absolute;
     top: 50%;
@@ -128,29 +128,29 @@ label {
     width: 25%;
 }
 
-#cancel-button {
+#cancel-button, #new-cancel-button {
     background-color: orangered;
     margin-right: 0.5rem;
 }
 
-#confirm-button {
+#confirm-button, #new-confirm-button {
     background-color: yellowgreen;
     margin-left: 0.5rem;
 }
 
-#cancel-button:hover {
+#cancel-button:hover, #new-cancel-button:hover {
     background-color: rgb(229, 61, 0);
 }
 
-#confirm-button:hover {
+#confirm-button:hover, #new-confirm-button:hover {
     background-color: rgb(137, 184, 43);
 }
 
-#cancel-button:active {
+#cancel-button:active, #new-cancel-button:active {
     background-color: rgb(194, 52, 0);
 }
 
-#confirm-button:active {
+#confirm-button:active, #new-confirm-button:active {
     background-color: rgb(115, 155, 36);
 }
 
