@@ -10,7 +10,7 @@ import models
 import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from backoffice.security import get_hashed_password
+from backoffice.api.security import get_hashed_password
 
 
 def init_db():
@@ -37,6 +37,10 @@ def add_default_entries():
             name="admin"
             )
         session.add(admin_branch)
+        common_branch = models.branch(
+            name="common"
+            )
+        session.add(common_branch)
         admin_role = models.role(
             name="admin"
             )
