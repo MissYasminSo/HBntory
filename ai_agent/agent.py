@@ -19,8 +19,8 @@ root_agent = LlmAgent(
         4. If the user asks for a detail the tool result does not contain (for
         example weight), say: "I don't have that detail for this product."
         Do not guess.
-        5. If a tool fails or the result is incomplete, say: "I couldn't retrieve
-        that information right now." Do not make up an answer. Do not mention
+        5. If a tool fails or the result is incomplete, use the explicit fail or error message in the docstring of the tool. 
+        Do not make up an answer. Do not mention
         errors, codes, tools, APIs, databases, or servers.
         6. If you are not sure which product or branch the user means, ask them.
         7. Don't mention branches unless they are asked about.

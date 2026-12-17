@@ -305,7 +305,6 @@ def product_by_branch(branch_id: int):
     except ValueError:
         return {"error": "Stock API returned invalid JSON"}
 
-    # Handle a wrapped response like {"results": [...]}
     if isinstance(stock_rows, dict):
         stock_rows = stock_rows.get("results") or stock_rows.get("items") or []
 
@@ -318,7 +317,7 @@ def product_by_branch(branch_id: int):
                 timeout=10,
             )
             if product_response.status_code != 200:
-                continue  # skip products the product API can't find
+                continue              
             product = product_response.json()
         except (requests.exceptions.RequestException, ValueError):
             continue
@@ -335,7 +334,145 @@ def product_by_branch(branch_id: int):
         "products": products,
 
     }
+@mcp.tool
+def list_all_branches():
+    """List all active branches.
 
+    Use this when the user asks to list, show or display all branches, or asks
+    a general question that is not about one specific branch (for example
+    "where are your stores?" or "which branches do you have?"). Do not use it
+    when the user names a specific branch or branch ID.
+
+    Input:
+    - none
+
+    Output (JSON):
+    - count: the number of branches returned.
+    - branches: a list where each branch has an id and a name (and any other
+      fields returned).
+    - Inactive or closed branches are never included. If the user asks about
+      a branch that is not in the list, say you don't have it available. Do not
+      say it is closed or inactive, because you can't tell the difference
+      between a closed branch and one that doesn't exist.
+    - If the list is empty or the call fails, do not invent branches. Tell the
+      user you couldn't retrieve the branch list right now.
+    """
+    try:
+        response = requests.get(f"{STOCK_URL}/branches")
+        response.raise_for_status()
+        data = response.json()
+    except requests.exceptions.HTTPError:
+        return {"error": f"API Error {response.status_code}"}
+    except requests.exceptions.RequestException as e:
+        return {"error": f"Request failed: {e}"}
+    except ValueError:
+        return {"error": "Invalid response from branch service"}
+
+    if isinstance(data, list):
+        branches = data
+    else:
+        branches = data.get("results", [])
+
+    return {
+        "count": len(branches),
+        "branches": [
+            {
+                "id": branch.get("id"),
+                "name": branch.get("name"),
+            }
+            for branch in branches
+        ],
+    }
+
+@mcp.tool
+def get_product_stock_at_branch(branch_id: int, product_id: int):
+    """Get the stock of ONE specific product at ONE specific branch.
+
+    Use this when the user asks whether a particular product is in stock at a
+    particular branch, or how many of it that branch has (for example "does the
+    Collins St branch have the blue kettle?").
+
+    Do not use this to list everything a branch stocks, or when the user has not
+    named a product.
+
+    Input:
+    - branch_id (integer). If the user gave a branch NAME, get the ID first with
+      find_branch. Never guess an ID.
+    - product_id (integer). If the user gave a product NAME, get the ID first
+      with the product lookup tool. Never guess an ID.
+
+    Output (JSON):
+    - found = true: "product" is {product_id, name, price, quantity}. Tell the
+      user the name, price and quantity exactly as returned. If quantity is 0,
+      say the branch is out of stock.
+    - found = false: the branch has no stock record for that product. Tell the
+      user that branch doesn't carry it. Do not guess why.
+    - "error" is present: do not invent stock numbers. Tell the user you
+      couldn't retrieve the stock right now.
+    """
+    try:
+        response = requests.get(
+            f"{STOCK_URL}/stocks/branch/{branch_id}",
+            timeout=10,
+        )
+    except requests.exceptions.RequestException as e:
+        return {"error": f"Stock API connection error: {e}"}
+
+    if response.status_code != 200:
+        return {
+            "error": "Branch not found or stock API error",
+            "status_code": response.status_code,
+        }
+
+    try:
+        stock_rows = response.json()
+    except ValueError:
+        return {"error": "Stock API returned invalid JSON"}
+
+    if isinstance(stock_rows, dict):
+        stock_rows = stock_rows.get("results") or stock_rows.get("items") or []
+
+    stock = next(
+        (row for row in stock_rows if str(row.get("product_id")) == str(product_id)),
+        None,
+    )
+
+    if stock is None:
+        return {
+            "found": False,
+            "branch_id": branch_id,
+            "product_id": product_id,
+        }
+
+    try:
+        product_response = requests.get(
+            f"{PRODUCT_URL}/api/v1/products/{product_id}",
+            timeout=10,
+        )
+    except requests.exceptions.RequestException as e:
+        return {"error": f"Product API connection error: {e}"}
+
+    if product_response.status_code != 200:
+        return {
+            "error": "Product not found or product API error",
+            "status_code": product_response.status_code,
+        }
+
+    try:
+        product = product_response.json()
+    except ValueError:
+        return {"error": "Product API returned invalid JSON"}
+
+    return {
+        "found": True,
+        "branch_id": branch_id,
+        "product": {
+            "product_id": product_id,
+            "name": product.get("name"),
+            "price": product.get("unit_price"),
+            "quantity": stock.get("quantity"),
+        },
+    }
 
 if __name__ == "__main__":
     mcp.run(transport="http", host="0.0.0.0", port=8002)
