@@ -139,7 +139,7 @@ def get_product_name(name: str):
     the user to check the spelling or try another word. Do not suggest
     products from memory.
     - If the call fails, do not invent products. Tell the user you couldn't
-    retrieve the information right now."""
+    find a matching name."""
     query = (name or "").strip()
     if not query:
         return {"error": "No product name provided"}
@@ -190,7 +190,7 @@ def get_product_max_price(max_price: float):
     - If the list is empty, say no products were found at or under that price.
     Do not suggest products from memory.
     - If the call fails, do not invent products. Tell the user you couldn't
-    retrieve the list right now."""
+    retrieve any within the range"""
     try:
         limit = float(max_price)
     except (TypeError, ValueError):
@@ -250,7 +250,7 @@ def list_all_products():
     discontinued, because you can't tell the difference between discontinued
     and nonexistent.
     - If the list is empty or the call fails, do not invent products. Tell the
-  user you couldn't retrieve the product list right now."""
+  user you couldn't list all products"""
     try:
         response = requests.get(f"{PRODUCT_URL}/api/v1/products", params={"limit": product_count})
  
@@ -284,7 +284,7 @@ def product_by_branch(branch_id: int):
     Show the user the products they asked about, with name, price and quantity
     exactly as returned.
     - ok = false: do not invent stock numbers. Tell the user you couldn't
-    retrieve the stock right now.    """
+    retrieve the branch"""
     try:
         response = requests.get(
             f"{STOCK_URL}/stocks/branch/{branch_id}",
