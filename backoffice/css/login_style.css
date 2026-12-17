@@ -44,7 +44,7 @@ h1 {
 
 #login-form {
     display: grid;
-    grid-template-rows: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr 1fr;
     height: 70%;
 }
 
@@ -75,6 +75,7 @@ span {
 #submit-button {
     align-items: center;
     justify-self: center;
+    margin-top: 10px;
     font-size: 1.2rem;
     appearance: none;
     width: 40%;
@@ -96,4 +97,24 @@ span {
 
 #submit-button:active {
     background-color: rgb(191, 51, 0);
+}
+
+#client-web {
+    align-items: center;
+    justify-self: center;
+    color: black;
+    margin-top: 10px;
+    font-size: 0.75rem;
+    appearance: none;
+    width: 30%;
+    max-height: 2rem;
+}
+
+#client-web:hover {
+    color: orangered;
+    cursor: pointer;
+}
+
+#client-web:active {
+    color: rgb(191, 51, 0);
 }
