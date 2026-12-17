@@ -1,6 +1,8 @@
 // ---- Settings: change these to match your setup ----
 const BASE_URL = "http://localhost:4000";   // where `adk api_server` is running
 const APP_NAME = "ai_agent";                // your agent folder name
+
+const BACKOFFICE = "../../backoffice/login.html";
 // ----------------------------------------------------
 
 const log = document.getElementById("log");
@@ -115,3 +117,7 @@ document.getElementById("new").addEventListener("click", () => {
   log.innerHTML = '<div class="empty" id="empty">Ask a question to get started.</div>';
   input.focus();
 });
+
+document.getElementById("backoffice").addEventListener("click", () => {
+  window.location.href = BACKOFFICE;
+})
